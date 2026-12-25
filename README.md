@@ -2,7 +2,7 @@
 
 Nahrávejte zvuk i video z webových stránek přímo v prohlížeči. Zdarma, bez registrace a instalace. Nahrávky zůstávají u vás.
 
-Pro přednášky a školení můžete nahrávat jen zvuk a [pořizovat klíčové snímky obrazu do PDF](#snímky-pro-notebooklm) vhodného pro práci s NotebookLM.
+Pro přednášky a školení můžete nahrávat jen zvuk a [pořizovat klíčové snímky obrazu do PDF](#gemini-notebook-a-další-nástroje-ai-ke-zpracování-záznamů) pro Gemini Notebook a další nástroje AI.
 
 [**Spustit Záznamník**](https://zaznamnik.manena.info/) · [Jak to funguje?](https://zaznamnik.manena.info/jak-to-funguje/)
 
@@ -32,11 +32,11 @@ V režimu **Obraz a zvuk** otevřete **Časovač a pokročilé nastavení** a za
 
 Pokud se rozlišení změní během výběru, výřez se přizpůsobí. Zkontrolujte jej před potvrzením. Při nahrávání nechte Záznamník viditelný, ideálně v samostatném okně vedle zdroje, a neměňte velikost ani rozložení jeho obsahu. Při změně rozlišení zdroje během záznamu se záznam ukončí a uloží. Ořez zvyšuje nároky na výkon; nejprve doporučuji krátký test. Bitový tok zůstává stejný, skutečná velikost se může lišit.
 
-## Snímky pro NotebookLM
+## Gemini Notebook a další nástroje AI ke zpracování záznamů
 
 V obou režimech nahrávání můžete během záznamu kliknout na **Pořídit snímek**. Zaškrtnutím **Automaticky pořizovat snímky při změně obrazu** před nahráváním nebo v jeho průběhu zapnete snímání při významné, ustálené změně obrazu (například nový slide prezentace). Ruční snímky lze pořizovat i při zapnuté automatice. Počítadlo zobrazuje počet dosud pořízených snímků. Drobné změny, jako pohyb kurzoru, se automatika snaží ignorovat; při animacích nebo na pozadí nemusí zachytit každou změnu. Nejde o snímání v pevném intervalu.
 
-Pro NotebookLM zvolte **Pouze zvuk**, případně zvuk převeďte do WAV. Po ukončení klikněte na **Stáhnout snímky jako PDF** a získáte chronologický přehled: jeden snímek na stránku s časem od začátku nahrávky. Při zapnutém ořezu se zachytí jen vybraná oblast.
+Pro zpracování záznamu pomocí AI zvolte **Pouze zvuk**, případně zvuk převeďte do WAV podle požadavků zvoleného nástroje. Po ukončení klikněte na **Stáhnout snímky jako PDF** a získáte chronologický přehled: jeden snímek na stránku s časem od začátku nahrávky. Při zapnutém ořezu se zachytí jen vybraná oblast.
 
 Snímky se zpracovávají místně a do exportu zůstávají pouze v paměti, nikoli v pracovní kopii WebM. Uložte PDF před zavřením karty, obnovením jiné kopie nebo dalším záznamem. Snímání se zastaví při 500 snímcích či 100 MB obrázků; nahrávání zvuku či videa pokračuje.
 
