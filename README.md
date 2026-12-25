@@ -6,8 +6,8 @@ Nahrávejte zvuk i video z webových stránek přímo v prohlížeči. Zdarma, b
 
 ## První záznam
 
-1. V desktopovém Chromu nebo Edge otevřete stránku s videem a pozastavte ji.
-2. V jiné kartě otevřete Záznamník. Zvolte zvuk nebo obraz se zvukem.
+1. V Chromu nebo Edge na počítači si v nové kartě nebo okně otevřete stránku, kterou chcete nahrávat. Přehrávání pozastavte.
+2. Vraťte se do Záznamníku. Zvolte zvuk nebo obraz se zvukem.
 3. Pro první test nastavte v pokročilém nastavení limit 0,5 minuty.
 4. Klikněte na **Vybrat kartu a nahrávat**, zvolte kartu s videem a povolte sdílení zvuku karty.
 5. Spusťte video. Ukazatel zvuku by měl reagovat. Po skončení si zkontrolujte stažený WebM.
