@@ -107,6 +107,7 @@ def run(browser, url, folder):
     expect(page.locator("#wav")).to_have_count(1)
     page.goto(url + "jak-to-funguje/")
     expect(page.locator("h1")).to_have_text("Jak to funguje?")
+    page.locator("img.diagram").evaluate("(image) => image.decode()")
     page.goto(standalone.as_uri())
     expect(page.locator("#offline")).to_be_hidden()
     record(page, folder, "audio")

@@ -190,6 +190,10 @@
       .coffee svg {
         margin: 0;
       }
+    .diagram { display:block; width:100%; aspect-ratio:760/244; margin:12px auto 0; }
+      @media(max-width:587px) {
+        .diagram { max-width:324px; aspect-ratio:324/504; }
+      }
     </style>
   </head>
   <body>
@@ -202,6 +206,7 @@
       <div class="dark">
         <strong>Nahráváte jen vybranou kartu.</strong> Můžete si pustit přednášku a v jiné kartě dál pracovat. Zvuk z ostatních karet ani váš mikrofon se do záznamu nepřimíchají.
       </div>
+      <img class="diagram" src="./zaznam.svg" alt="V jedné kartě přehráváte video. Šipka ukazuje do druhé karty, kde Záznamník nahrává jeho zvuk." />
       <article>
         <section>
           <h2>První nahrávka ve čtyřech krocích</h2>

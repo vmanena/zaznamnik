@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-labelledby="title description">
+  <title id="title">Z přehrávače do Záznamníku</title>
+  <desc id="description">Šipka z okna s přehrávaným videem ukazuje na druhé okno, ve kterém Záznamník právě zaznamenává zvuk.</desc>
+  <style>
+    text {font-family:Inter,Arial,sans-serif;fill:#18191c;font-size:17px;font-weight:700}
+    .mobile {display:none}
+    @media (max-width:540px){.wide{display:none}.mobile{display:block}}
+  </style>
+  <defs>
+    <g id="window">
+      <rect x="5" y="6" width="304" height="202" rx="15" fill="#18191c"/>
+      <rect width="304" height="202" rx="15" fill="#fff" stroke="#18191c" stroke-width="2.5"/>
+      <path d="M0 39H304" stroke="#18191c" stroke-width="2"/>
+      <g fill="#18191c"><circle cx="18" cy="20" r="3.5"/><circle cx="30" cy="20" r="3.5"/><circle cx="42" cy="20" r="3.5"/></g>
+      <path d="M279 16l8 8m0-8-8 8" stroke="#18191c" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <clipPath id="frame"><rect x="13" y="52" width="278" height="137" rx="8"/></clipPath>
+    <g id="player">
+      <use href="#window"/>
+      <text x="152" y="26" text-anchor="middle">Přehrávač videa</text>
+      <g clip-path="url(#frame)">
+        <path fill="#fff4c4" d="M12 51h280v140H12z"/>
+        <circle cx="230" cy="89" r="24" fill="#ffce1f"/>
+        <path d="M13 131L65 86l32 29 47-49 61 63 34-17 52 24v42H13z" fill="#f3c534"/>
+        <path d="M110 101l34-35 33 34-20-9-9 10-13-14z" fill="#fff"/>
+        <path d="M13 113Q63 114 116 142Q166 152 228 128T291 115V177H13Z" fill="#a78436"/>
+        <path d="M13 135Q65 118 139 154Q231 125 291 141V193H13Z" fill="#37332c"/>
+        <path d="M13 152H291V190H13Z" fill="#18191c"/>
+        <circle cx="152" cy="107" r="24" fill="#18191c" stroke="#fff" stroke-width="2.5"/>
+        <path d="M146 98v18m12-18v18M30 166v10m7-10v10" stroke="white" stroke-width="4" stroke-linecap="round"/>
+        <path d="M54 171H241" stroke="#666" stroke-width="4" stroke-linecap="round"/>
+        <path d="M54 171H126" stroke="#ffda38" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="126" cy="171" r="5" fill="#ffda38"/>
+        <path d="M256 168h5l6-5v16l-6-5h-5z" fill="white"/>
+        <path d="M271 167q4 4 0 8m4-11q7 7 0 14" stroke="white" stroke-width="2" fill="none"/>
+      </g>
+    </g>
+    <g id="recorder">
+      <use href="#window"/>
+      <circle cx="94" cy="20" r="10" fill="#ffda38"/><circle cx="94" cy="20" r="5" fill="#18191c"/>
+      <text x="111" y="26">Záznamník</text>
+      <rect x="13" y="52" width="278" height="99" rx="9" fill="#18191c"/>
+      <circle cx="33" cy="72" r="5" fill="#ff6363"/>
+      <text x="45" y="77" style="fill:#ffda38;font-size:14px">Nahrávám zvuk</text>
+      <text x="27" y="114" style="fill:white;font-size:36px;letter-spacing:-1px">00:02:18</text>
+      <path d="M29 133H273" stroke="#4d4e50" stroke-width="7" stroke-linecap="round"/>
+      <path d="M29 133H211" stroke="#ffda38" stroke-width="7" stroke-linecap="round"/>
+      <rect x="13" y="159" width="278" height="30" rx="7" fill="#ffe0dc"/>
+      <rect x="79" y="169" width="10" height="10" rx="1.5" fill="#18191c"/>
+      <text x="97" y="179" style="font-size:14px">Zastavit a uložit</text>
+    </g>
+    <path id="arrow" d="M0-9H54V-25L89 0 54 25V9H0Z" fill="#ffda38" stroke="#18191c" stroke-linejoin="round" stroke-width="3"/>
+  </defs>
+  <svg class="wide" viewBox="0 0 760 244">
+    <use href="#player" x="6" y="18"/><use href="#arrow" transform="translate(335 119)"/><use href="#recorder" x="445" y="18"/>
+  </svg>
+  <svg class="mobile" viewBox="0 0 324 504">
+    <use href="#player" x="7" y="6"/><use href="#arrow" transform="translate(161 224) rotate(90) scale(.62)"/><use href="#recorder" x="7" y="292"/>
+  </svg>
+</svg>
