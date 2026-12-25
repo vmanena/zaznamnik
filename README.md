@@ -30,6 +30,14 @@ V režimu **Obraz a zvuk** otevřete **Časovač a pokročilé nastavení** a za
 
 Pokud se rozlišení změní během výběru, výřez se přizpůsobí. Zkontrolujte jej před potvrzením. Při nahrávání nechte Záznamník viditelný, ideálně v samostatném okně vedle zdroje, a neměňte velikost ani rozložení jeho obsahu. Při změně rozlišení zdroje během záznamu se záznam ukončí a uloží. Ořez zvyšuje nároky na výkon; nejprve doporučuji krátký test. Bitový tok zůstává stejný, skutečná velikost se může lišit.
 
+## Snímky pro NotebookLM
+
+V obou režimech nahrávání můžete během záznamu kliknout na **Pořídit snímek**. Zaškrtnutím **Automaticky pořizovat snímky při změně obrazu** před nahráváním nebo v jeho průběhu zapnete snímání při významné, ustálené změně obrazu (například nový slide prezentace). Ruční snímky lze pořizovat i při zapnuté automatice. Drobné změny, jako pohyb kurzoru, se automatika snaží ignorovat; při animacích nebo na pozadí nemusí zachytit každou změnu. Nejde o snímání v pevném intervalu.
+
+Pro NotebookLM zvolte **Pouze zvuk**, případně zvuk převeďte do WAV. Po ukončení klikněte na **Stáhnout snímky jako PDF** a získáte chronologický přehled: jeden snímek na stránku s časem od začátku nahrávky. Při zapnutém ořezu se zachytí jen vybraná oblast.
+
+Snímky se zpracovávají místně a do exportu zůstávají pouze v paměti, nikoli v pracovní kopii WebM. Uložte PDF před zavřením karty, obnovením jiné kopie nebo dalším záznamem. Snímání se zastaví při 500 snímcích či 100 MB obrázků; nahrávání zvuku či videa pokračuje.
+
 ## Tipy k delšímu nahrávání
 
 - Limit **0** ponechá nahrávání bez pevného časového omezení. Délku záznamu omezuje hlavně dostupné místo a paměť počítače.
@@ -69,7 +77,7 @@ Po úspěšném nasazení otevřete [produkční adresu Pages](https://zaznamnik
 
 [Kontroly Záznamníku](https://github.com/vmanena/zaznamnik/actions/workflows/kontroly.yml) se spouštějí při pushi, u pull requestů a ručně přes **Run workflow**. Běží nezávisle na Cloudflare Pages. Případná chyba sama nezastaví nasazení.
 
-Kontroluje se syntaxe JavaScriptu a zvýšení čísla cache v `public/sw.js` při změně souborů v `public/`. Test v Chromiu používá generovaný tón a obraz místo výběru skutečné karty. Ověří oba režimy WebM, ořez obrazu včetně rozměrů a barev, převod do WAV, obnovení pracovní kopie po zavření karty, dostupnost PWA bez připojení a nahrávání v offline HTML.
+Kontroluje se syntaxe JavaScriptu a zvýšení čísla cache v `public/sw.js` při změně souborů v `public/`. Test v Chromiu používá generovaný tón a obraz místo výběru skutečné karty. Ověří oba režimy WebM, ořez obrazu včetně rozměrů a barev, převod do WAV, ruční a automatické snímání a export PDF, obnovení pracovní kopie po zavření karty, dostupnost PWA bez připojení a nahrávání v offline HTML.
 
 Pro místní běh použijte Python 3.11 nebo novější, Node.js, Git a FFmpeg včetně ffprobe. V kořeni repozitáře s aktivním virtuálním prostředím spusťte:
 

@@ -1,6 +1,7 @@
 """Local end-to-end checks with generated media. No real tab or microphone."""
 import json
 import os
+import re
 import subprocess
 import threading
 import wave
@@ -17,10 +18,11 @@ if (navigator.mediaDevices) navigator.mediaDevices.getDisplayMedia = async () =>
   const canvas = document.createElement('canvas');
   const paint = canvas.getContext('2d');
   const timer = setInterval(() => {
-    paint.fillStyle = '#e00000';
+    paint.fillStyle = window.testColor || '#e00000';
     paint.fillRect(0, 0, canvas.width / 2, canvas.height);
-    paint.fillStyle = '#0000e0';
+    paint.fillStyle = window.testColor || '#0000e0';
     paint.fillRect(canvas.width / 2, 0, canvas.width / 2, canvas.height);
+    if (window.testCursor) { paint.fillStyle = 'white'; paint.fillRect(10, 10, 4, 4); }
   }, 50);
   window.testSource = canvas;
   const stream = canvas.captureStream(10);
@@ -81,6 +83,71 @@ def record(page, folder, mode):
     print("OK WebM + WAV", mode, flush=True)
 
 
+def check_pdf(path, pages, width, height):
+    data = path.read_bytes()
+    assert data.startswith(b"%PDF-1.4")
+    assert re.search(rb"/Type /Pages /Count " + str(pages).encode() + rb" /Kids", data)
+    assert len(re.findall(rb"\(\d\d:\d\d:\d\d\) Tj", data)) == pages
+    xref = int(re.search(rb"startxref\n(\d+)", data)[1])
+    assert data[xref:].startswith(b"xref\n")
+    for obj, offset in enumerate(re.findall(rb"(\d{10}) 00000 n ", data[xref:]), 1):
+        assert data[int(offset):].startswith(f"{obj} 0 obj".encode())
+    jpeg = re.findall(rb"/Subtype /Image /Width (\d+) /Height (\d+).*?/Length (\d+) >>\nstream\n", data)
+    assert len(jpeg) == pages
+    assert all((int(w), int(h)) == (width, height) for w, h, _ in jpeg), jpeg
+    # Verify original JPEGs can decode, and preserve the source pixels.
+    pixels = []
+    for image in re.finditer(rb"/Subtype /Image /Width (\d+) /Height (\d+).*?/Length (\d+) >>\nstream\n", data):
+        payload = data[image.end():image.end() + int(image[3])]
+        rgb = subprocess.check_output([
+            "ffmpeg", "-v", "error", "-f", "mjpeg", "-i", "pipe:0",
+            "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"
+        ], input=payload)
+        assert len(rgb) == width * height * 3
+        pixels.append([sum(rgb[i::3]) for i in range(3)])
+    return pixels
+
+
+def snapshot_record(page, folder, offline=False):
+    page.locator("#formats label").nth(0).click()
+    if not page.locator("#limit").is_visible():
+        page.locator("summary").first.click()
+    page.fill("#limit", "0")
+    page.uncheck("#autoSnapshots")
+    page.click("#start")
+    expect(page.locator("#snapshot")).to_be_enabled(timeout=15000)
+    page.click("#snapshot")
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 1")
+    page.check("#autoSnapshots")
+    page.wait_for_timeout(2300)
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 1")
+    page.evaluate("window.testCursor = true")
+    page.wait_for_timeout(1800)
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 1")
+    page.evaluate("window.testColor = '#00a000'")
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 2", timeout=10000)
+    page.wait_for_timeout(2500)
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 2")
+    page.uncheck("#autoSnapshots")
+    page.evaluate("window.testColor = '#e00000'")
+    page.wait_for_timeout(2600)
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 2")
+    page.click("#snapshot")
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 3")
+    target = folder / ("offline-shots.webm" if offline else "shots.webm")
+    download(page, "#stop", target)
+    check_media(target)
+    expect(page.locator(".snapshot-source")).to_have_count(0)
+    expect(page.locator("#snapshotResult")).to_be_visible()
+    pdf = target.with_suffix(".pdf")
+    download(page, "#snapshotPdf", pdf)
+    pixels = check_pdf(pdf, 3, 300, 150)
+    assert pixels[1][1] > 4 * max(pixels[1][0], pixels[1][2])
+    assert pixels[2][0] > 4 * max(pixels[2][1], pixels[2][2])
+    page.evaluate("window.testColor = null; window.testCursor = false")
+    print("OK ruční snímky, detekce změny, potlačení kurzoru, vypnutí automatiky a PDF", flush=True)
+
+
 def crop_rect(page):
     return [int(page.locator("#crop" + name).input_value()) for name in ("X", "Y", "W", "H")]
 
@@ -138,8 +205,9 @@ def crop_record(page, folder, filename="crop.webm"):
     if not page.locator("#limit").is_visible():
         page.locator("summary").first.click()
     page.check("#crop")
+    page.uncheck("#autoSnapshots")
     expect(page.locator("#cropHelp svg")).to_be_visible()
-    page.fill("#limit", "0.03")
+    page.fill("#limit", "0")
     page.click("#start")
     expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
     # Cancel before creating any recorder or OPFS working copy.
@@ -179,7 +247,16 @@ def crop_record(page, folder, filename="crop.webm"):
     assert crop_rect(page) == [240, 30, 150, 120], crop_rect(page)
     print("OK výběr zůstává otevřený při opakované změně rozlišení", flush=True)
     target = folder / filename
-    download(page, "#cropConfirm", target)
+    page.click("#cropConfirm")
+    expect(page.locator("#snapshot")).to_be_enabled(timeout=10000)
+    page.click("#snapshot")
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 1")
+    page.wait_for_timeout(1400)
+    download(page, "#stop", target)
+    pdf = target.with_suffix(".pdf")
+    download(page, "#snapshotPdf", pdf)
+    pixels = check_pdf(pdf, 1, 150, 120)[0]
+    assert pixels[2] > 5 * pixels[0], "Screenshot escaped selected crop"
     check_media(target, True)
     dimensions = subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -238,6 +315,7 @@ def run(browser, url, folder):
     for mode in ("audio", "compact", "video"):
         record(page, folder, mode)
     assert (folder / "compact.webm").stat().st_size < (folder / "audio.webm").stat().st_size
+    snapshot_record(page, folder)
     crop_record(page, folder)
     crop_resize(page, folder)
     standalone = folder / "offline.html"
@@ -278,6 +356,7 @@ def run(browser, url, folder):
     badge.evaluate("(image) => image.decode()")
     expect(page.locator("#offline")).to_be_hidden()
     record(page, folder, "audio")
+    snapshot_record(page, folder, offline=True)
     crop_record(page, folder, "offline-crop.webm")
     assert not errors, errors
     for selector in ("#header-help", "#help"):

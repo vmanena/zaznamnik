@@ -107,11 +107,13 @@ async function list() {
     }
     if (file.size)
       action("Otevřít záznam", async () => {
-        show(file, file.name, file.name);
+        if (current?.key !== file.name && !canDiscardSnapshots()) return;
+        show(file, file.name, file.name, current?.key === file.name ? current.snapshots : [], current?.key === file.name && current.pdfExported);
         $("result").scrollIntoView();
       });
     action("Smazat pracovní kopii", async () => {
       if (confirm("Trvale smazat pracovní kopii " + file.name + "?")) {
+        if (current?.key === file.name && !canDiscardSnapshots()) return;
         await dir.removeEntry(file.name);
         if (current?.key === file.name) {
           $("preview").pause();
@@ -211,7 +213,7 @@ async function wake() {
 }
 document.onvisibilitychange = wake;
 window.onbeforeunload = (e) => {
-  if (busy || working) {
+  if (busy || working || (current?.snapshots?.length && !current.pdfExported)) {
     e.preventDefault();
     e.returnValue = "";
   }
@@ -460,15 +462,203 @@ async function croppedStream(source, onProblem) {
     if (input.requestVideoFrameCallback) frame = input.requestVideoFrameCallback(next);
     input.onresize = draw;
     timer = setInterval(draw, 33);
-    return { stream: cropped, dispose };
+    return { stream: cropped, canvas, dispose };
   } catch (e) {
     dispose();
     throw e;
   }
 }
 
+// Screenshots are independent of MediaRecorder: they never alter its stream.
+// The source is the captured tab, or the already-cropped canvas.
+function snapshotSession(track, canvas, started) {
+  const images = [];
+  let bytes = 0, pending, ended = false, limited = false, timer, frame,
+    lastSample = -Infinity, baseline, candidate, candidateAt, lastShot = -Infinity;
+  const input = canvas || document.createElement("video");
+  const thumb = document.createElement("canvas");
+  thumb.width = 112;
+  thumb.height = 64;
+  const small = thumb.getContext("2d", { alpha: false, willReadFrequently: true });
+  const button = $("snapshot"), auto = $("autoSnapshots");
+  $("snapshotLive").hidden = false;
+  button.disabled = true;
+  put("snapshotCount", "Snímky: 0");
+  put("snapshotNotice", "Snímky jsou do exportu pouze v paměti.");
+  function ready() {
+    return !ended && (canvas || input.readyState >= 2 && input.videoWidth && input.videoHeight);
+  }
+  function signature() {
+    small.drawImage(input, 0, 0, thumb.width, thumb.height);
+    return small.getImageData(0, 0, thumb.width, thumb.height).data;
+  }
+  // Fraction of pixels with a perceptible color change.
+  function difference(a, b) {
+    if (!a || !b) return 1;
+    let changed = 0;
+    for (let i = 0; i < a.length; i += 4)
+      if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i+1] - b[i+1]),
+          Math.abs(a[i+2] - b[i+2])) > 30) changed++;
+    return changed / (a.length / 4);
+  }
+  function limit() {
+    limited = true;
+    button.disabled = true;
+    put("snapshotNotice", "Dosažen limit snímků (500 nebo 100 MB). Nahrávání pokračuje.");
+  }
+  function capture(sig) {
+    if (!ready() || pending || limited) return;
+    if (images.length >= 500 || bytes >= 100e6) { limit(); return; }
+    try {
+      const photo = document.createElement("canvas");
+      photo.width = canvas ? canvas.width : input.videoWidth;
+      photo.height = canvas ? canvas.height : input.videoHeight;
+      photo.getContext("2d", { alpha: false }).drawImage(input, 0, 0);
+      const at = performance.now() - started;
+      const next = sig || signature();
+      button.disabled = true;
+      pending = new Promise((resolve) => photo.toBlob(resolve, "image/jpeg", .91))
+        .then((blob) => {
+          if (!blob) throw Error("Snímek není dostupný.");
+          if (bytes + blob.size > 100e6) { limit(); return; }
+          images.push({ blob, width: photo.width, height: photo.height, at });
+          bytes += blob.size;
+          baseline = next;
+          candidate = null;
+          lastShot = performance.now();
+          put("snapshotCount", "Snímky: " + images.length);
+          put("snapshotNotice", "Poslední snímek: " + time(at) + " · Do exportu jen v paměti.");
+          if (images.length >= 500 || bytes >= 100e6) limit();
+        })
+        .catch(() => put("snapshotNotice", "Snímek se nepodařilo pořídit. Nahrávání pokračuje."))
+        .finally(() => {
+          photo.width = photo.height = 0;
+          pending = null;
+          button.disabled = ended || limited;
+        });
+      return pending;
+    } catch {
+      put("snapshotNotice", "Snímek se nepodařilo pořídit. Nahrávání pokračuje.");
+    }
+  }
+  function sample() {
+    if (!ready() || limited) return;
+    button.disabled = Boolean(pending);
+    const now = performance.now();
+    if (!auto.checked || pending || now - lastSample < 450) return;
+    lastSample = now;
+    try {
+      const sig = signature();
+      // Ignore cursor movement and other very small changes. For an automatic
+      // shot require the new scene to persist for at least 0.6 seconds.
+      if (baseline && difference(sig, baseline) < .015) {
+        candidate = null;
+        return;
+      }
+      if (!candidate || difference(sig, candidate) > .01) {
+        candidate = sig;
+        candidateAt = now;
+      } else if (now - candidateAt >= 600 && now - lastShot >= 2000) {
+        capture(sig);
+      }
+    } catch {
+      put("snapshotNotice", "Automatické snímání není dostupné. Nahrávání pokračuje.");
+    }
+  }
+  button.onclick = () => capture();
+  auto.onchange = () => { candidate = null; };
+  if (!canvas) {
+    input.className = "snapshot-source";
+    input.muted = true;
+    input.playsInline = true;
+    input.setAttribute("aria-hidden", "true");
+    input.tabIndex = -1;
+    input.srcObject = new MediaStream([track]);
+    document.body.append(input);
+    input.play().catch(() => {
+      if (!ended) put("snapshotNotice", "Zdroj snímků není dostupný. Nahrávání pokračuje.");
+    });
+    function next() {
+      if (ended) return;
+      sample();
+      frame = input.requestVideoFrameCallback(next);
+    }
+    if (input.requestVideoFrameCallback) frame = input.requestVideoFrameCallback(next);
+  }
+  timer = setInterval(sample, 500);
+  sample();
+  return {
+    images,
+    stop() {
+      ended = true;
+      clearInterval(timer);
+      if (frame !== undefined) input.cancelVideoFrameCallback?.(frame);
+      button.disabled = true;
+      button.onclick = auto.onchange = null;
+      if (!canvas) {
+        input.pause();
+        input.srcObject = null;
+        input.remove();
+      }
+      $("snapshotLive").hidden = true;
+      return pending;
+    },
+  };
+}
+
+// A small, dependency-free PDF writer. JPEG data is embedded without a second
+// compression pass; offsets and stream lengths are measured in bytes.
+function screenshotPdf(images) {
+  const encoder = new TextEncoder(), parts = [], offsets = [0];
+  let length = 0;
+  function add(value) {
+    const part = typeof value === "string" ? encoder.encode(value) : value;
+    parts.push(part);
+    length += part instanceof Blob ? part.size : part.byteLength;
+  }
+  function object(id, ...body) {
+    offsets[id] = length;
+    add(id + " 0 obj\n");
+    body.forEach(add);
+    add("\nendobj\n");
+  }
+  add("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  object(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  object(2, "<< /Type /Pages /Count " + images.length + " /Kids [" +
+    images.map((_, i) => (4 + 3*i) + " 0 R").join(" ") + "] >>");
+  object(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  images.forEach(({ blob, width, height, at }, i) => {
+    const id = 4 + 3*i;
+    const [pw, ph] = width >= height ? [842, 595] : [595, 842];
+    const scale = Math.min((pw - 48) / width, (ph - 72) / height);
+    const w = width * scale, h = height * scale;
+    const x = (pw - w) / 2, y = 48 + (ph - 72 - h) / 2;
+    const stamp = time(at);
+    const n = (v) => v.toFixed(3);
+    const commands = "q\n" + n(w) + " 0 0 " + n(h) + " " + n(x) + " " +
+      n(y) + " cm\n/Im Do\nQ\nBT /F1 14 Tf " + n(pw / 2 - stamp.length * 3.5) +
+      " 22 Td (" + stamp + ") Tj ET\n";
+    object(id, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw + " " + ph +
+      "] /Resources << /Font << /F1 3 0 R >> /XObject << /Im " + (id+1) +
+      " 0 R >> >> /Contents " + (id+2) + " 0 R >>");
+    object(id+1, "<< /Type /XObject /Subtype /Image /Width " + width + " /Height " +
+      height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+      blob.size + " >>\nstream\n", blob, "\nendstream");
+    object(id+2, "<< /Length " + encoder.encode(commands).length + " >>\nstream\n", commands, "endstream");
+  });
+  const xref = length;
+  add("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (const offset of offsets.slice(1)) add(String(offset).padStart(10, "0") + " 00000 n \n");
+  add("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return new Blob(parts, { type: "application/pdf" });
+}
+function canDiscardSnapshots() {
+  return !current?.snapshots?.length || current.pdfExported ||
+    confirm("Snímky ještě nebyly exportovány do PDF. Chcete pokračovat bez jejich uložení?");
+}
+
 $("start").onclick = async () => {
-  if (busy || working || !$("limit").reportValidity()) return;
+  if (busy || working || !$("limit").reportValidity() || !canDiscardSnapshots()) return;
   const video =
       document.querySelector("input[name=mode]:checked").value === "video",
     ms = Number($("limit").value) * 60000,
@@ -485,6 +675,8 @@ $("start").onclick = async () => {
     disk = $("disk").checked;
   let stream,
     crop,
+    snapshots,
+    snapshotDone,
     cropProblem = "",
     ctx,
     rec,
@@ -505,6 +697,7 @@ $("start").onclick = async () => {
     $("status").classList.remove("live");
     $("level").value = 0;
     clearInterval(timer);
+    snapshotDone = snapshots?.stop();
     crop?.dispose();
     stream?.getTracks().forEach((t) => t.stop());
     ctx?.close();
@@ -538,7 +731,8 @@ $("start").onclick = async () => {
         return;
       }
       if (file.size !== total) failed = "Neúplný zápis";
-      show(file, name, handle ? name : null);
+      await snapshotDone;
+      show(file, name, handle ? name : null, snapshots?.images || []);
       put("status", failed || reason || "Hotovo");
       put("size", fmt(file.size));
       put("sync", handle ? "Pracovní kopie na disku" : "Pouze v paměti");
@@ -670,6 +864,8 @@ $("start").onclick = async () => {
         if ($("auto").checked && !heard) return;
         rec.start(5000);
         start = last = now;
+        try { snapshots = snapshotSession(v, crop?.canvas, start); }
+        catch { put("snapshotNotice", "Snímání není dostupné. Nahrávání pokračuje."); }
         $("status").classList.add("live");
         put("status", "Nahrávám " + (crop ? "vybranou oblast a zvuk" : video ? "obraz a zvuk" : "zvuk"));
       }
@@ -711,10 +907,12 @@ $("start").onclick = async () => {
     );
   }
 };
-function show(file, name, key) {
+function show(file, name, key, snapshots = [], pdfExported = false) {
   if (current) URL.revokeObjectURL(current.url);
   const url = URL.createObjectURL(file);
-  current = { file, name, key, url };
+  current = { file, name, key, url, snapshots, pdfExported };
+  $("snapshotResult").hidden = !snapshots.length;
+  put("snapshotSummary", "Snímky: " + snapshots.length + " · Jeden snímek na stránku s časem od začátku záznamu. Uložte PDF před zavřením karty.");
   $("download").href = $("preview").src = url;
   $("download").download = name;
   $("preview").style.height = name.endsWith("-video.webm") ? "auto" : "58px";
@@ -755,19 +953,25 @@ task("save", async (item) => {
   if (file.size !== item.file.size) throw Error("Nesouhlasí velikost souboru.");
   if (item.key) {
     await dir.removeEntry(item.key);
-    show(file, item.name, null);
+    show(file, item.name, null, item.snapshots, item.pdfExported);
     await list();
     await quota();
   }
   put("msg", "Uloženo · " + file.name);
 });
-function dl(blob, ext) {
+function dl(blob, ext, suffix = "") {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = current.name.slice(0, -4) + ext;
+  a.download = current.name.slice(0, -5) + suffix + "." + ext;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
+task("snapshotPdf", async (item) => {
+  if (!item.snapshots.length) return;
+  dl(screenshotPdf(item.snapshots), "pdf", "-snimky");
+  item.pdfExported = true;
+  put("msg", "PDF je připraveno.");
+});
 async function pcm(file) {
   if (file.size > 500e6)
     throw Error("Pro soubory nad 500 MB použijte externí převod.");

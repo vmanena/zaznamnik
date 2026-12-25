@@ -235,7 +235,7 @@
         <section>
           <h2>Proč prohlížeč žádá o sdílení?</h2>
           <p>Slovem „sdílet“ prohlížeč označuje i předání zvuku a obrazu z jedné karty do druhé. Vy určíte, kterou kartu smí Záznamník zachytit. I při nahrávání samotného zvuku se proto může zobrazit náhled obrazu.</p>
-          <p><b>Záznamník nahrávku nikam neodesílá.</b> Při volbě Pouze zvuk uloží jen zvukovou stopu. Pokud ve vybrané kartě spustíte něco dalšího, může se to do záznamu také dostat.</p>
+          <p><b>Záznamník nahrávku nikam neodesílá.</b> Při volbě Pouze zvuk uloží do WebM jen zvukovou stopu; samostatně můžete pořídit snímky. Pokud ve vybrané kartě spustíte něco dalšího, může se to do záznamu také dostat.</p>
           <details><summary>Co přesně dělá prohlížeč?</summary>
             <p>Funkce <code>getDisplayMedia()</code> otevře výběr karty. Web Audio API měří úroveň zvuku a MediaRecorder průběžně vytváří jeden soubor WebM. Nahrávání běží v reálném čase. Hodinová přednáška při běžné rychlosti zabere hodinu.</p>
           </details>
@@ -250,6 +250,13 @@
           </ol>
           <p>Uloží se pouze vybraná část obrazu webové karty, zvuk celé sdílené karty zůstane zachován.</p>
           <p>Pokud se rozlišení zdroje změní při výběru oblasti, výřez se přizpůsobí novému rozlišení. Před potvrzením jej zkontrolujte. Při nahrávání nechte Záznamník viditelný, nejlépe v samostatném okně vedle zdroje. Neměňte rozložení obsahu ani rozlišení sdílené karty; při změně rozlišení během záznamu se nahrávání ukončí a uloží. Ořez vyžaduje více výkonu, proto nejprve vyzkoušejte krátký záznam.</p>
+        </section>
+        <section id="snimky">
+          <h2>Jak získat zvuk a klíčové snímky pro NotebookLM?</h2>
+          <p>Vyberte <b>Pouze zvuk</b>. Není nutné nahrávat celé video. Během záznamu můžete tlačítkem <b>Pořídit snímek</b> kdykoli zachytit obraz sdílené karty.</p>
+          <p>Volbu <b>Automaticky pořizovat snímky při změně obrazu</b> můžete zapínat a vypínat i během nahrávání. Automatika ukládá snímky po výrazné a ustálené změně, například při přechodu na nový slide. Snaží se ignorovat drobné změny, jako pohyb kurzoru. Při animacích nebo na pozadí nemusí zachytit každý slide; v takovém případě použijte ruční snímání.</p>
+          <p>Po zastavení zvolte <b>Stáhnout snímky jako PDF</b>. Na každé stránce bude jeden snímek a čas od začátku záznamu. Do NotebookLM můžete vložit PDF společně se zvukem (případně převedeným do WAV). V režimu s ořezem obrazu obsahují snímky jen vybranou oblast.</p>
+          <p>Snímky jsou až do exportu pouze v paměti, nikoli v pracovní kopii záznamu. Uložte PDF před zavřením karty, obnovením jiného záznamu nebo dalším nahráváním. Po dosažení limitu 500 snímků nebo 100 MB se snímání zastaví, samotné nahrávání pokračuje.</p>
         </section>
         <section>
           <h2>Musím hlídat začátek a konec?</h2>

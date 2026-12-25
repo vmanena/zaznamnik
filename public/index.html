@@ -214,6 +214,17 @@
         font-size: clamp(36px, 9vw, 66px);
         letter-spacing: -0.045em;
       }
+      #snapshotControls {
+        margin: 12px 0 0;
+        padding: 12px 0;
+        border-top: 1px solid #deded9;
+      }
+      #snapshotControls label { display: block; }
+      #snapshotLive { margin-top: 8px; }
+      #snapshotLive button { flex: 0 1 auto; width: auto; }
+      #snapshotCount { font-variant-numeric: tabular-nums; }
+      #snapshotResult { margin-top: 12px; border-top: 1px solid #deded9; padding-top: 12px; }
+      #snapshotNotice:not(:empty) { display: block; margin-top: 5px; }
       #title {
         overflow-wrap: anywhere;
       }
@@ -337,7 +348,8 @@
         margin: 8px 0;
       }
       #cropConfirm { background: #ffda38; border-color: #ffda38; }
-      .crop-source {
+      .crop-source,
+      .snapshot-source {
         position: fixed;
         left: 0;
         top: 0;
@@ -686,6 +698,19 @@
         </section>
         <button id="start">Vybrat kartu a nahrávat</button
         ><button id="stop" hidden>Zastavit a uložit</button>
+        <div id="snapshotControls">
+          <label><input id="autoSnapshots" type="checkbox" />
+            Automaticky pořizovat snímky při změně obrazu</label>
+          <div id="snapshotLive" hidden>
+            <div class="row">
+              <button id="snapshot" type="button" disabled><svg aria-hidden="true" width="19" height="19"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4l2-3h4l2 3h4v15H4z"/><circle cx="12" cy="13" r="4"/></svg>Pořídit snímek</button>
+              <span id="snapshotCount" role="status">Snímky: 0</span>
+            </div>
+            <small id="snapshotNotice" role="status"></small>
+          </div>
+        </div>
         <ol>
           <li><span>V Chromu nebo Edge na počítači si v nové kartě nebo okně otevřete stránku, kterou chcete nahrávat.</span></li>
           <li><span>Vraťte se do Záznamníku a klikněte na <b>Vybrat kartu a nahrávat</b>.</span></li>
@@ -759,6 +784,10 @@
           a hodí se pro zvukové editory. Převést lze soubory do 500 MB.
           U dlouhých záznamů si nejprve uložte WebM.</small
         >
+        <div id="snapshotResult" hidden>
+          <button id="snapshotPdf" type="button">Stáhnout snímky jako PDF</button>
+          <small id="snapshotSummary"></small>
+        </div>
         <div id="msg" role="status" aria-live="polite"></div>
       </article>
       <div id="privacy">
@@ -776,7 +805,7 @@
           >
             <path d="M12 2l9 4v6q-1 6-9 10Q4 18 3 12V6z M8 12l3 3 5-6" /></svg
           >Vaše nahrávky zůstávají u vás</strong
-        ><br />Zvuk i video zpracovává váš prohlížeč. Záznamník je nikam
+        ><br />Zvuk, video i snímky zpracovává váš prohlížeč. Záznamník je nikam
         neodesílá.
       </div>
       <div class="coffee">
