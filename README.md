@@ -80,6 +80,12 @@ Kontrola cache standardně porovnává pracovní strom s rodičem posledního co
 
 ## Licence
 
-Více o licenci WTFPL najdete na [wtfpl.cz](https://wtfpl.cz/). [Původní anglické znění WTFPL v2](https://www.wtfpl.net/about/) je k dispozici na webu autora licence.
+[![WTFPL](wtfpl.png)](https://wtfpl.cz/)
+
+Záznamník je vydán pod licencí [WTFPL v2](LICENSE).
+
+Stručně řečeno, dělejte si s ním, co chcete. :-)
+
+Pokud vás zajímá, jak tahle licence funguje, připravil jsem k ní český web [wtfpl.cz](https://wtfpl.cz/).
 
 Písmo Inter má vlastní [licenci SIL Open Font License](public/Inter-LICENSE.txt).
