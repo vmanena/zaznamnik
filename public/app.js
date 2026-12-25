@@ -308,15 +308,33 @@ async function croppedStream(source, onProblem) {
       throw Error("Zdrojový obraz není dostupný.");
     setRect(0, 0, width, height);
     await new Promise((resolve, reject) => {
-      const tracks = source.getTracks();
+      const tracks = source.getTracks(), notice = $("cropNotice");
+      let available = true, settled = false;
+      function stopDrag() {
+        const id = drag?.id;
+        drag = null;
+        if (id !== undefined && stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+      }
+      function setAvailable(on) {
+        available = on;
+        box.hidden = !on;
+        fields.forEach((el) => { el.disabled = !on; });
+        $("cropReset").disabled = $("cropConfirm").disabled = !on;
+      }
+      function showNotice(message = "") {
+        if (!notice) return;
+        notice.textContent = message;
+        notice.hidden = !message;
+      }
       function done(error) {
+        if (settled) return;
+        settled = true;
         tracks.forEach((track) => track.removeEventListener("ended", ended));
         input.removeEventListener("resize", resized);
         dialog.oncancel = null;
         stage.onpointerdown = stage.onpointermove = stage.onpointerup =
           stage.onpointercancel = stage.onlostpointercapture = null;
-        if (drag && stage.hasPointerCapture(drag.id)) stage.releasePointerCapture(drag.id);
-        drag = null;
+        stopDrag();
         fields.forEach((el) => { el.onchange = null; });
         $("cropReset").onclick = $("cropConfirm").onclick = $("cropCancel").onclick = null;
         dialog.close();
@@ -324,20 +342,40 @@ async function croppedStream(source, onProblem) {
       }
       function ended() { done(Error("Sdílení skončilo před zahájením záznamu.")); }
       function resized() {
-        if (!sameSize()) done(Error("Rozlišení zdroje se změnilo. Vyberte oblast znovu."));
+        const w = input.videoWidth, h = input.videoHeight;
+        if (w < 16 || h < 16) {
+          stopDrag();
+          setAvailable(false);
+          showNotice("Čekám na obraz ze sdílené karty…");
+          return false;
+        }
+        if (sameSize() && available) return true;
+        stopDrag();
+        // Keep the relative selection when Chrome changes the capture size.
+        // Never start recording automatically after such a change.
+        const x = Math.round(rect.x * w / width),
+          y = Math.round(rect.y * h / height),
+          right = Math.round((rect.x + rect.w) * w / width),
+          bottom = Math.round((rect.y + rect.h) * h / height);
+        width = w;
+        height = h;
+        setRect(x, y, right - x, bottom - y);
+        setAvailable(true);
+        showNotice("Rozlišení zdroje: " + w + " × " + h + " px. Výřez se přizpůsobil, před potvrzením jej zkontrolujte.");
+        return false;
       }
       function cancel() { done(new DOMException("Výběr oblasti byl zrušen.", "AbortError")); }
       dialog.oncancel = (e) => { e.preventDefault(); cancel(); };
       $("cropCancel").onclick = cancel;
       $("cropReset").onclick = () => setRect(0, 0, width, height);
       $("cropConfirm").onclick = () => {
+        if (!resized()) return;
         readFields();
-        if (!sameSize()) resized();
-        else done();
+        done();
       };
       fields.forEach((el) => { el.onchange = readFields; });
       stage.onpointerdown = (e) => {
-        if (e.button !== 0 || !e.isPrimary || drag) return;
+        if (e.button !== 0 || !e.isPrimary || drag || !available) return;
         const handle = e.target.closest("[data-crop-handle]")?.dataset.cropHandle;
         const mode = handle ? "resize" : e.target === box && !box.classList.contains("full")
           ? "move" : "draw";
@@ -378,8 +416,11 @@ async function croppedStream(source, onProblem) {
       };
       tracks.forEach((track) => track.addEventListener("ended", ended));
       input.addEventListener("resize", resized);
+      showNotice();
+      setAvailable(true);
       dialog.showModal();
       if (tracks.some((track) => track.readyState === "ended")) ended();
+      else resized();
     });
     input.className = "crop-source";
     document.body.append(input);
