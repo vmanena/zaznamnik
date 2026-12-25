@@ -1,0 +1,39 @@
+name: Kontroly Záznamníku
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: JavaScript, PWA a nahrávání
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Syntaxe JavaScriptu
+        run: find public -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Verze mezipaměti
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 tests/cache.py
+      - name: Příprava Chromia a FFmpegu
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
+          if ! command -v ffprobe || ! command -v ffmpeg; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Záznam, WAV, obnova a offline režim
+        run: python tests/browser.py

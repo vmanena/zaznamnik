@@ -43,3 +43,22 @@ Písmo Inter je součástí webu včetně [licence SIL OFL](public/Inter-LICENSE
 V Cloudflare Pages otevřete **Deployments** a porovnejte krátký identifikátor produkčního commitu s posledním commitem na větvi `main`. Pokud se liší, ověřte přístup aplikace Cloudflare Workers & Pages k repozitáři `vmanena/zaznamnik` a automatické nasazování větve `main`.
 
 Po úspěšném nasazení otevřete [produkční adresu Pages](https://zaznamnik.pages.dev/) v novém soukromém okně. Zkontrolujte, že se zobrazí tlačítko **Vybrat kartu a nahrávat**. Pro běžné nahrávání s možností obnovy používejte standardní okno.
+
+## Automatické kontroly
+
+[Kontroly Záznamníku](https://github.com/vmanena/zaznamnik/actions/workflows/kontroly.yml) se spouštějí při pushi, u pull requestů a ručně přes **Run workflow**. Běží nezávisle na Cloudflare Pages. Případná chyba sama nezastaví nasazení.
+
+Kontroluje se syntaxe JavaScriptu a zvýšení čísla cache v `public/sw.js` při změně souborů v `public/`. Test v Chromiu používá generovaný tón a obraz místo výběru skutečné karty. Ověří oba režimy WebM, převod do WAV, obnovení pracovní kopie po zavření karty, dostupnost PWA bez připojení a nahrávání v offline HTML. Nestahuje model Whisper ani netestuje jeho přesnost.
+
+Pro místní běh použijte Python 3.11 nebo novější, Node.js, Git a FFmpeg včetně ffprobe. V kořeni repozitáře s aktivním virtuálním prostředím spusťte:
+
+```sh
+python -m pip install playwright==1.55.0
+python -m playwright install chromium
+node --check public/app.js
+node --check public/sw.js
+python tests/cache.py
+python tests/browser.py
+```
+
+Kontrola cache standardně porovnává pracovní strom s rodičem posledního commitu. Pro kontrolu dosud necommitovaných změn nastavte proměnnou prostředí `BASE` na `HEAD`.
