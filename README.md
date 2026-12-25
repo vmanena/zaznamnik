@@ -2,6 +2,8 @@
 
 Nahrávejte zvuk i video z webových stránek přímo v prohlížeči. Zdarma, bez registrace a instalace. Nahrávky zůstávají u vás.
 
+Pro přednášky a školení můžete nahrávat jen zvuk a [pořizovat klíčové snímky obrazu do PDF](#snímky-pro-notebooklm) vhodného pro práci s NotebookLM.
+
 [**Spustit Záznamník**](https://zaznamnik.manena.info/) · [Jak to funguje?](https://zaznamnik.manena.info/jak-to-funguje/)
 
 ## První záznam
@@ -32,7 +34,7 @@ Pokud se rozlišení změní během výběru, výřez se přizpůsobí. Zkontrol
 
 ## Snímky pro NotebookLM
 
-V obou režimech nahrávání můžete během záznamu kliknout na **Pořídit snímek**. Zaškrtnutím **Automaticky pořizovat snímky při změně obrazu** před nahráváním nebo v jeho průběhu zapnete snímání při významné, ustálené změně obrazu (například nový slide prezentace). Ruční snímky lze pořizovat i při zapnuté automatice. Drobné změny, jako pohyb kurzoru, se automatika snaží ignorovat; při animacích nebo na pozadí nemusí zachytit každou změnu. Nejde o snímání v pevném intervalu.
+V obou režimech nahrávání můžete během záznamu kliknout na **Pořídit snímek**. Zaškrtnutím **Automaticky pořizovat snímky při změně obrazu** před nahráváním nebo v jeho průběhu zapnete snímání při významné, ustálené změně obrazu (například nový slide prezentace). Ruční snímky lze pořizovat i při zapnuté automatice. Počítadlo zobrazuje počet dosud pořízených snímků. Drobné změny, jako pohyb kurzoru, se automatika snaží ignorovat; při animacích nebo na pozadí nemusí zachytit každou změnu. Nejde o snímání v pevném intervalu.
 
 Pro NotebookLM zvolte **Pouze zvuk**, případně zvuk převeďte do WAV. Po ukončení klikněte na **Stáhnout snímky jako PDF** a získáte chronologický přehled: jeden snímek na stránku s časem od začátku nahrávky. Při zapnutém ořezu se zachytí jen vybraná oblast.
 
