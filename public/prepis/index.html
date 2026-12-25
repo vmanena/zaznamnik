@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jak funguje přepis řeči | Záznamník</title>
+    <meta
+      name="description"
+      content="Jak Záznamník přepisuje řeč pomocí Whisperu přímo ve vašem prohlížeči, co se stahuje z internetu a kde zůstávají vaše data."
+    />
+    <link rel="icon" href="../icon.svg" />
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(../latin.woff2);
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Inter;
+        src: url(../latin-ext.woff2);
+        unicode-range: U+0100-024F;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f6f2;
+        color: #151618;
+        font:
+          16px/1.65 Inter,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(92%, 760px);
+        margin: clamp(20px, 5vh, 64px) auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+        text-decoration-color: #999;
+      }
+      a:hover {
+        text-decoration-color: black;
+      }
+      .brand {
+        font-weight: 750;
+        font-size: 23px;
+        letter-spacing: -0.05em;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-decoration: none;
+      }
+      .brand:before {
+        content: "";
+        width: 16px;
+        height: 16px;
+        border: 7px solid #ffda38;
+        border-radius: 50%;
+        background: #151618;
+      }
+      h1 {
+        font-size: clamp(33px, 6vw, 48px);
+        letter-spacing: -0.05em;
+        line-height: 1.13;
+        margin: 36px 0 20px;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.035em;
+        line-height: 1.3;
+        margin: 0 0 14px;
+      }
+      p {
+        margin: 0 0 12px;
+      }
+      p:last-child {
+        margin: 0;
+      }
+      .dark,
+      article {
+        padding: clamp(18px, 4vw, 32px);
+        border-radius: 20px;
+      }
+      .dark {
+        color: white;
+        background: #18191c;
+        font-size: 18px;
+      }
+      .dark strong {
+        color: #ffda38;
+      }
+      article {
+        background: white;
+        border: 1px solid #dddeda;
+        margin: 16px 0;
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+        counter-reset: step;
+        margin: 0;
+      }
+      li {
+        position: relative;
+        padding-left: 40px;
+        margin-top: 16px;
+      }
+      li:before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: -1px;
+        width: 28px;
+        line-height: 28px;
+        text-align: center;
+        border-radius: 50%;
+        background: #ffda38;
+        font-weight: 700;
+      }
+      section + section {
+        border-top: 1px solid #dddeda;
+        margin-top: 24px;
+        padding-top: 24px;
+      }
+      details {
+        margin: 12px 0;
+      }
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+      }
+      details p {
+        margin: 10px 0;
+      }
+      .back {
+        display: block;
+        text-align: center;
+        background: #ffda38;
+        font-weight: 700;
+        text-decoration: none;
+        border-radius: 12px;
+        padding: 14px;
+      }
+      footer {
+        font-size: 14px;
+        margin: 18px 0;
+        color: #515459;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="../">Záznamník</a
+        ><a href="../">Zpět k nahrávání</a>
+      </header>
+      <h1>Jak funguje přepis řeči?</h1>
+      <div class="dark">
+        <strong>Nahrávka zůstává u vás.</strong> Do počítače se stáhne model pro
+        rozpoznávání řeči. Váš prohlížeč ho pak použije k převodu zvuku na text.
+        Za minuty přepisu nic neplatíte.
+      </div>
+      <article>
+        <section>
+          <h2>Od nahrávky k textu</h2>
+          <ol>
+            <li>
+              <b>Dokončete nahrávání.</b> Pod přehrávačem rozbalte
+              <b>Místní přepis řeči · beta</b>. U videa se k přepisu použije jen
+              zvuk.
+            </li>
+            <li>
+              <b>Vyberte jazyk nahrávky.</b> U české přednášky ponechte češtinu.
+              K dispozici je také slovenština a angličtina. Klikněte na
+              <b>Načíst model a přepsat</b>.
+            </li>
+            <li>
+              <b>Zkontrolujte výsledek.</b> Text můžete přímo upravit a stáhnout
+              jako TXT. Před zavřením stránky ho uložte. V pracovní kopii
+              nahrávky se úpravy textu neuchovávají.
+            </li>
+          </ol>
+        </section>
+        <section>
+          <h2>Co se stahuje z internetu?</h2>
+          <p>
+            Samotný web doručuje Cloudflare Pages. Teprve po spuštění přepisu si
+            prohlížeč vyžádá potřebné programové soubory ze služby jsDelivr a
+            model <b>Whisper Tiny</b> z Hugging Face.
+          </p>
+          <p>
+            Při prvním použití může načítání chvíli trvat. Prohlížeč může
+            soubory uchovat pro příště. Pokud v mezipaměti chybějí, budete k
+            přepisu znovu potřebovat internet.
+          </p>
+          <details>
+            <summary>Co je Whisper a WebAssembly?</summary>
+            <p>
+              Whisper je model umělé inteligence, který rozpoznává mluvenou řeč.
+              Záznamník používá jeho menší vícejazyčnou variantu Tiny. Knihovna
+              Transformers.js rozdělí zvuk na krátké překrývající se úseky a
+              předá je modelu.
+            </p>
+            <p>
+              WebAssembly (Wasm) je technologie zabudovaná v prohlížeči. Díky ní
+              probíhají výpočty na procesoru vašeho počítače. Rychlost přepisu
+              proto závisí na výkonu zařízení i délce nahrávky.
+            </p>
+          </details>
+        </section>
+        <section>
+          <h2>Kdo má přístup k datům?</h2>
+          <p>
+            <b>Zvuk, obraz ani přepis Záznamník nikam neodesílá.</b> Při
+            načítání webu a stahování modelu mohou poskytovatelé souborů vidět
+            běžné údaje o připojení, například IP adresu a čas požadavku.
+          </p>
+          <p>
+            Pokud máte zapnuté průběžné ukládání, prohlížeč uchovává pracovní
+            kopii na zařízení. Ve stejném profilu ji může otevřít i další
+            uživatel počítače.
+          </p>
+          <p>
+            <b>Na sdíleném počítači</b> po kontrole stažené nahrávky otevřete
+            část <b>Pracovní kopie v tomto prohlížeči</b> a zvolte
+            <b>Smazat pracovní kopii</b>. Stažené soubory tím nesmažete.
+            Zkontrolujte také složku se staženými soubory a případnou
+            synchronizaci s cloudem.
+          </p>
+        </section>
+        <section>
+          <h2>Jaká jsou omezení?</h2>
+          <p>
+            Přepis je ve zkušebním provozu. Přijímá nahrávky do <b>500 MB</b>. I
+            menší soubor může vyčerpat dostupnou paměť. Pro dlouhé přednášky
+            zvolte <b>Pouze zvuk</b> a před přepisem si uložte originál.
+          </p>
+          <p>
+            Model se může přeslechnout, vynechat větu nebo doplnit slova, která
+            nezazněla. Ověřte hlavně jména, čísla a odborné pojmy.
+          </p>
+        </section>
+      </article>
+      <a class="back" href="../">Zpět k nahrávání</a>
+      <footer>
+        <a href="https://github.com/vmanena/zaznamnik">Zdrojový kód</a> ·
+        <a href="https://huggingface.co/onnx-community/whisper-tiny"
+          >Whisper Tiny</a
+        >
+        ·
+        <a href="https://huggingface.co/docs/transformers.js/"
+          >Transformers.js</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

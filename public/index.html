@@ -209,6 +209,126 @@
       [hidden] {
         display: none !important;
       }
+
+      svg {
+        vertical-align: middle;
+        margin-right: 5px;
+      }
+      #formats {
+        display: flex;
+        gap: 6px;
+      }
+      #formats label {
+        position: relative;
+        margin: 5px 0 0;
+        min-width: 0;
+      }
+      #formats input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      #formats span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #ccc;
+        border-radius: 11px;
+        min-height: 50px;
+        font-size: 14px;
+        text-align: center;
+        padding: 5px;
+      }
+      #formats input:checked + span {
+        background: #fff5be;
+        border-color: #161616;
+        box-shadow: inset 0 0 0 1px #161616;
+      }
+      #formats input:focus-visible + span {
+        outline: 3px solid #2862bb;
+      }
+      #choice {
+        flex: 1.55;
+        min-width: min(100%, 320px);
+        font-weight: 650;
+        margin: 10px 0;
+      }
+      #start:before,
+      .live:before {
+        content: "";
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        background: black;
+        border-radius: 50%;
+        margin-right: 9px;
+      }
+      .live:before {
+        background: #ff5656;
+        animation: pulse 1.6s ease infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.5;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .live:before {
+          animation: none;
+        }
+      }
+      #level {
+        appearance: none;
+        height: 10px;
+        margin: 12px 0 6px;
+        border: 0;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      #level::-webkit-progress-bar {
+        background: #48494a;
+      }
+      #level::-webkit-progress-value {
+        background: linear-gradient(90deg, #ffda38, #fff4a8);
+      }
+      ol {
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+      }
+      li {
+        display: flex;
+        align-items: baseline;
+        margin: 6px 0;
+        gap: 10px;
+        font-size: 14px;
+      }
+      li:before {
+        content: counter(step);
+        counter-increment: step;
+        background: #ffda38;
+        color: black;
+        border-radius: 50%;
+        min-width: 24px;
+        text-align: center;
+        font-weight: 700;
+        line-height: 24px;
+      }
+      #privacy {
+        font-size: 15px;
+        margin-bottom: 16px;
+      }
+      nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      nav a {
+        text-underline-offset: 4px;
+        text-decoration-color: #aaa;
+      }
     </style>
   </head>
   <body>
@@ -233,16 +353,49 @@
         <fieldset id="options">
           <div class="row">
             <label
-              >Název souboru<input
-                id="name"
-                maxlength="70"
-                value="Přednáška" /></label
-            ><label
-              >Co nahrávat<select id="mode">
-                <option value="audio">Pouze zvuk</option>
-                <option value="video">Obraz a zvuk</option>
-              </select></label
-            >
+              >Název souboru<input id="name" maxlength="70" value="Přednáška"
+            /></label>
+            <div id="choice" role="radiogroup" aria-label="Co nahrávat">
+              Co nahrávat
+              <div id="formats">
+                <label
+                  ><input name="mode" type="radio" value="audio" checked /><span
+                    ><svg
+                      aria-hidden="true"
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12"
+                      /></svg
+                    >Pouze zvuk</span
+                  ></label
+                >
+                <label
+                  ><input name="mode" type="radio" value="video" /><span
+                    ><svg
+                      aria-hidden="true"
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M3 5h12v14H3z M15 10l6-4v12l-6-4" /></svg
+                    >Obraz a zvuk</span
+                  ></label
+                >
+              </div>
+            </div>
           </div>
           <details>
             <summary>Časovač a pokročilé nastavení</summary>
@@ -311,11 +464,19 @@
         </section>
         <button id="start">Vybrat kartu a nahrávat</button
         ><button id="stop" hidden>Zastavit a uložit</button>
-        <p class="note">
-          V Chromu nebo Edge na počítači vyberte <b>kartu prohlížeče</b> a
-          zapněte <b>Sdílet zvuk karty</b>. Pak spusťte přehrávání. Během
-          záznamu nezavírejte stránku a neuspávejte počítač.
-        </p>
+        <ol>
+          <li>
+            <span
+              >V Chromu nebo Edge na počítači vyberte kartu s webovou
+              stránkou.</span
+            >
+          </li>
+          <li>
+            <span>Zapněte <b>Sdílet zvuk karty</b> a potvrďte sdílení.</span>
+          </li>
+          <li><span>Spusťte přehrávání.</span></li>
+        </ol>
+        <small>Během záznamu nezavírejte stránku a neuspávejte počítač.</small>
       </article>
       <article id="result" hidden>
         <h2 id="title"></h2>
@@ -334,8 +495,12 @@
           <summary>Místní přepis řeči · beta</summary>
           <p>
             Po kliknutí se z jsDelivr a Hugging Face načte software a
-            vícejazyčný model Whisper Tiny. Přepis běží na vašem počítači.
+            vícejazyčný model Whisper Tiny. Přepis běží na vašem počítači. Za
+            minuty přepisu se neplatí. Rychlost závisí na výkonu zařízení.
             Výsledek zkontrolujte.
+            <a class="info" href="./prepis/" target="_blank" rel="noopener"
+              >Jak funguje přepis?</a
+            >
           </p>
           <label
             >Jazyk<select id="lang">
@@ -350,16 +515,64 @@
         </details>
         <div id="msg" role="status"></div>
       </article>
+      <div id="privacy">
+        <strong
+          ><svg
+            aria-hidden="true"
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 2l9 4v6q-1 6-9 10Q4 18 3 12V6z M8 12l3 3 5-6" /></svg
+          >Vaše nahrávky zůstávají u vás</strong
+        ><br />Zvuk i video zpracovává váš prohlížeč. Záznamník je nikam
+        neodesílá.
+      </div>
       <footer>
-        Nahrávejte jen obsah, k jehož záznamu máte oprávnění. Respektujte
-        soukromí ostatních. Záznamník nepoužívá mikrofon ani analytické
-        skripty.<br /><br /><a href="https://github.com/vmanena/zaznamnik"
-          >Zdrojový kód a návod</a
-        >
-        ·
-        <a id="offline" download="zaznamnik.html"
-          >Stáhnout aplikaci pro práci offline</a
-        >
+        Nahrávejte pouze obsah, k jehož záznamu máte oprávnění. Respektujte
+        soukromí ostatních.
+        <nav>
+          <a href="https://manena.info">Vytvořil Václav Maněna</a
+          ><a href="https://github.com/vmanena/zaznamnik"
+            ><svg
+              aria-hidden="true"
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M8 6l-6 6 6 6 M16 6l6 6-6 6" /></svg
+            >Zdrojový kód</a
+          ><a id="offline" download="zaznamnik.html"
+            ><svg
+              aria-hidden="true"
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3v12 M7 10l5 5 5-5 M3 16v5h18v-5" /></svg
+            >Offline verze</a
+          ><a href="https://github.com/vmanena/zaznamnik#readme"
+            >Jak to funguje</a
+          >
+          <a class="info" href="./prepis/" target="_blank" rel="noopener"
+            >Jak funguje přepis?</a
+          >
+        </nav>
       </footer>
     </main>
     <script src="app.js"></script>

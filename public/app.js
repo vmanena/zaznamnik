@@ -2,7 +2,11 @@
 const $ = (id) => document.getElementById(id),
   put = (id, t) => ($(id).textContent = t);
 const fmt = (n) =>
-  n >= 1e9 ? (n / 1e9).toFixed(2) + " GB" : (n / 1e6).toFixed(2) + " MB";
+  n >= 1e9
+    ? (n / 1e9).toLocaleString("cs-CZ", { maximumFractionDigits: 1 }) + " GB"
+    : (n / 1e6).toLocaleString("cs-CZ", {
+        maximumFractionDigits: n >= 1e7 ? 0 : 2,
+      }) + " MB";
 function time(ms) {
   let n = Math.floor(Math.max(0, ms) / 1000);
   return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
@@ -42,21 +46,32 @@ async function quota() {
 }
 function estimate() {
   const min = +$("limit").value || 60,
-    n = (($("mode").value === "video" ? 1896000 : 96000) * min * 60) / 8;
-  put(
-    "estimate",
-    "Odhad za " +
-      min +
-      " min ≈ " +
-      fmt(n) +
-      ($("disk").checked
-        ? isFinite(free)
-          ? " · Volná kvóta ≈ " +
-            fmt(free) +
-            (free < n ? " · Pozor, kvóta nemusí stačit." : "")
-          : ""
-        : " · Pouze v paměti, bez zálohy"),
-  );
+    n =
+      ((document.querySelector("input[name=mode]:checked").value === "video"
+        ? 1896000
+        : 96000) *
+        min *
+        60) /
+      8;
+  const box = $("estimate");
+  box.textContent =
+    min === 60
+      ? "Hodina záznamu zabere přibližně "
+      : "Záznam na " + min.toLocaleString("cs-CZ") + " min zabere přibližně ";
+  const amount = document.createElement("strong");
+  amount.textContent = fmt(n);
+  box.append(amount, ". ");
+  if (!$("disk").checked) box.append("Pouze v paměti, bez zálohy.");
+  else if (Number.isFinite(free)) {
+    const space = document.createElement("strong");
+    space.textContent = fmt(free);
+    box.append(
+      "V prohlížeči zbývá asi ",
+      space,
+      ".",
+      free < n ? " Místo nemusí stačit." : "",
+    );
+  }
 }
 $("options").oninput = estimate;
 async function list() {
@@ -187,7 +202,8 @@ function toggle(on) {
 }
 $("start").onclick = async () => {
   if (busy || working || !$("limit").reportValidity()) return;
-  const video = $("mode").value === "video",
+  const video =
+      document.querySelector("input[name=mode]:checked").value === "video",
     ms = Number($("limit").value) * 60000,
     sil = +$("silence").value * 1000;
   const name =
@@ -217,6 +233,7 @@ $("start").onclick = async () => {
     closed,
     finish;
   function release() {
+    $("status").classList.remove("live");
     $("level").value = 0;
     clearInterval(timer);
     stream?.getTracks().forEach((t) => t.stop());
@@ -374,7 +391,8 @@ $("start").onclick = async () => {
         if ($("auto").checked && !heard) return;
         rec.start(5000);
         start = last = now;
-        put("status", "● Nahrávám " + (video ? "obraz a zvuk" : "zvuk"));
+        $("status").classList.add("live");
+        put("status", "Nahrávám " + (video ? "obraz a zvuk" : "zvuk"));
       }
       const dt = now - start,
         quiet = now - last;
@@ -577,5 +595,10 @@ if (!offline) {
       );
     })
     .catch(() => ($("offline").hidden = true));
-} else $("offline").hidden = true;
+} else {
+  $("offline").hidden = true;
+  document
+    .querySelectorAll("a.info")
+    .forEach((a) => (a.href = "https://zaznamnik.manena.info/prepis/"));
+}
 init();
