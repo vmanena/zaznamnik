@@ -158,6 +158,38 @@
         margin: 18px 0;
         color: #515459;
       }
+
+      .coffee {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 18px 0;
+        margin: 20px 0 0;
+        border-top: 1px solid #deded9;
+        font-size: 15px;
+        text-align: center;
+      }
+      .coffee a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #151618;
+        text-decoration: none;
+        font-weight: 650;
+        padding: 7px 13px;
+        border: 1px solid #dec04a;
+        border-radius: 20px;
+        background: #fff5be;
+      }
+      .coffee a:hover,
+      .coffee a:focus-visible {
+        background: #ffda38;
+      }
+      .coffee svg {
+        margin: 0;
+      }
     </style>
   </head>
   <body>
@@ -254,6 +286,30 @@
         </section>
       </article>
       <a class="back" href="../">Zpět k nahrávání</a>
+      <div class="coffee">
+        <span>Ušetřil vám přepis čas?</span
+        ><a
+          href="https://buymeacoffee.com/vmanena"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Buy Me a Coffee · otevře se v nové kartě"
+          ><svg
+            aria-hidden="true"
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z M17 10h2a3 3 0 0 1 0 6h-2 M6 3v2 M10 2v3 M14 3v2"
+            /></svg
+          >Pozvěte mě na kafe</a
+        >
+      </div>
       <footer>
         <a href="https://github.com/vmanena/zaznamnik">Zdrojový kód</a> ·
         <a href="https://huggingface.co/onnx-community/whisper-tiny"
