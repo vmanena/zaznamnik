@@ -221,7 +221,15 @@
       }
       #snapshotControls label { display: block; }
       #snapshotLive { margin-top: 8px; }
-      #snapshotLive button { flex: 0 1 auto; width: auto; }
+      #snapshotLive button {
+        flex: 0 1 auto;
+        width: auto;
+        background: #fff5be;
+        border-color: #dec04a;
+      }
+      #snapshotLive button:not(:disabled):hover {
+        background: #ffda38;
+      }
       #snapshotCount { font-variant-numeric: tabular-nums; }
       #snapshotResult { margin-top: 12px; border-top: 1px solid #deded9; padding-top: 12px; }
       #snapshotNotice:not(:empty) { display: block; margin-top: 5px; }
