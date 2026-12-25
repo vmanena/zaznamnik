@@ -138,6 +138,7 @@ def crop_record(page, folder, filename="crop.webm"):
     if not page.locator("#limit").is_visible():
         page.locator("summary").first.click()
     page.check("#crop")
+    expect(page.locator("#cropHelp svg")).to_be_visible()
     page.fill("#limit", "0.03")
     page.click("#start")
     expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
