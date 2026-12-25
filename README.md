@@ -53,8 +53,6 @@ Cloudflare Pages • větev `main` • framework None • build `exit 0` • vý
 
 Pro lokální vývoj spusťte `python -m http.server 8000 --directory public` a otevřete http://localhost:8000. Na webu je nutné HTTPS. Při změnách statických souborů zvyšte verzi cache v public/sw.js. Pro přechod na novou verzi zavřete všechny karty aplikace až po uložení nahrávky.
 
-Písmo Inter je součástí webu včetně [licence SIL OFL](public/Inter-LICENSE.txt).
-
 ## Kontrola nasazení
 
 V Cloudflare Pages otevřete **Deployments** a porovnejte krátký identifikátor produkčního commitu s posledním commitem na větvi `main`. Pokud se liší, ověřte přístup aplikace Cloudflare Workers & Pages k repozitáři `vmanena/zaznamnik` a automatické nasazování větve `main`.
@@ -79,3 +77,9 @@ python tests/browser.py
 ```
 
 Kontrola cache standardně porovnává pracovní strom s rodičem posledního commitu. Pro kontrolu dosud necommitovaných změn nastavte proměnnou prostředí `BASE` na `HEAD`.
+
+## Licence
+
+Více o licenci WTFPL najdete na [wtfpl.cz](https://wtfpl.cz/). [Původní anglické znění WTFPL v2](https://www.wtfpl.net/about/) je k dispozici na webu autora licence.
+
+Písmo Inter má vlastní [licenci SIL Open Font License](public/Inter-LICENSE.txt).
