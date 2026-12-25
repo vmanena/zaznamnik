@@ -1,4 +1,4 @@
-const key = "zaznamnik-v15";
+const key = "zaznamnik-v16";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
