@@ -34,6 +34,10 @@ async function init() {
   $("mute").disabled =
     !navigator.mediaDevices?.getSupportedConstraints?.()
       .suppressLocalAudioPlayback;
+  if ($("mute").disabled) {
+    $("mute").checked = false;
+    put("muteHelp", "Tento prohlížeč nepodporuje ztlumení poslechu. Zvuk z vybrané karty při nahrávání uslyšíte.");
+  }
   $("save").hidden = !window.showSaveFilePicker;
   await quota();
 }

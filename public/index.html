@@ -458,9 +458,12 @@
               předčasně ukončit.</small
             >
             <label
-              ><input type="checkbox" id="mute" /> Ztlumit místní
-              přehrávání</label
+              ><input type="checkbox" id="mute" aria-describedby="muteHelp" />
+              Ztlumit poslech během nahrávání</label
             >
+            <small id="muteHelp">Zvuk z vybrané karty se bude dál nahrávat,
+              ale v reproduktorech ani ve sluchátkách ho neuslyšíte.
+              V přehrávači nechte zvuk zapnutý.</small>
             <label
               ><input type="checkbox" id="awake" checked /> Zabránit
               automatickému zhasnutí obrazovky</label
