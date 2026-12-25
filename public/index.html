@@ -93,7 +93,6 @@
       }
       input:not([type="checkbox"]),
       select,
-      textarea,
       button,
       a.btn {
         border: 1px solid #cdced0;
@@ -199,9 +198,6 @@
       .row a.btn {
         flex: 1;
         min-width: 125px;
-      }
-      textarea {
-        height: 200px;
       }
       footer {
         margin-bottom: 3rem;
@@ -540,43 +536,9 @@
           ><button id="wav">Převést do WAV</button>
         </div>
         <small
-          >Převod a přepis přijímají záznamy do 500 MB. WAV pro řeč · mono, 16
-          kHz. Převod a přepis potřebují více paměti. U dlouhých záznamů si
-          nejprve uložte WebM.</small
+          >Převod do WAV (mono, 16 kHz) je dostupný pro soubory do 500 MB.
+          U dlouhých záznamů si nejprve uložte WebM.</small
         >
-        <details>
-          <summary>Místní přepis řeči · beta</summary>
-          <p>
-            Po kliknutí se z jsDelivr a Hugging Face načte software a vybraný
-            model Whisper. Přepis běží na vašem počítači. Za minuty přepisu se
-            neplatí. Rychlost závisí na výkonu zařízení. Výsledek zkontrolujte.
-            <a class="info" href="./prepis/" target="_blank" rel="noopener"
-              >Jak funguje přepis?</a
-            >
-          </p>
-          <label
-            >Jazyk<select id="lang">
-              <option value="czech">Čeština</option>
-              <option value="slovak">Slovenština</option>
-              <option value="english">Angličtina</option>
-            </select></label
-          >
-          <label
-            >Model přepisu<select id="variant">
-              <option value="base">
-                Whisper Base · větší model
-              </option>
-              <option value="tiny">Whisper Tiny · menší model</option>
-            </select></label
-          >
-          <small
-            >Base vyžaduje více času a paměti. Při prvním použití se stáhne
-            přibližně 80 MB dat modelu.</small
-          >
-          <button id="transcribe">Načíst model a přepsat</button
-          ><textarea id="text" aria-label="Přepis" hidden></textarea
-          ><button id="txt" hidden>Stáhnout TXT</button>
-        </details>
         <div id="msg" role="status" aria-live="polite"></div>
       </article>
       <div id="privacy">
@@ -654,11 +616,8 @@
             >
               <path d="M12 3v12 M7 10l5 5 5-5 M3 16v5h18v-5" /></svg
             >Offline verze</a
-          ><a href="https://github.com/vmanena/zaznamnik#readme"
-            >Jak to funguje</a
-          >
-          <a class="info" href="./prepis/" target="_blank" rel="noopener"
-            >Jak funguje přepis?</a
+          ><a id="help" href="./jak-to-funguje/" target="_blank" rel="noopener"
+            >Jak to funguje?</a
           >
         </nav>
       </footer>

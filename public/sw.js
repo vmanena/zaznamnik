@@ -1,4 +1,4 @@
-const key = "zaznamnik-v6";
+const key = "zaznamnik-v7";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -7,7 +7,7 @@ self.oninstall = (e) =>
         c.addAll([
           "./",
           "index.html",
-          "prepis/",
+          "jak-to-funguje/",
           "app.js",
           "icon.svg",
           "icon-192.png",

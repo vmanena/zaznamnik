@@ -2,6 +2,8 @@
 
 Nahrávejte zvuk i video z webových stránek přímo v prohlížeči. Zdarma, bez registrace a v soukromí.
 
+[Jak to funguje?](https://zaznamnik.manena.info/jak-to-funguje/)
+
 ## První záznam
 
 1. V desktopovém Chromu nebo Edge otevřete stránku s videem a pozastavte ji.
@@ -22,11 +24,11 @@ Aplikace nepoužívá mikrofon. Nahrávejte jen obsah, ke kterému máte oprávn
 - Automatický začátek i konec se řídí hlasitostí. Ticho uvnitř přednášky může ukončit nahrávání. Zvuk začátku může být krátce oříznut. Na pozadí mohou časovače reagovat později.
 - Volba **Zabránit automatickému zhasnutí obrazovky** funguje pouze při viditelné stránce. Po spuštění přehrávání se vraťte k Záznamníku a zkontrolujte úroveň zvuku. Pokud se přehrávání zastaví, zobrazte obě okna vedle sebe. Při návratu na kartu aplikace znovu požádá o udržení zapnuté obrazovky. Systém může požadavek odmítnout. Při delším záznamu doporučuji dočasně vypnout automatické uspávání počítače a po skončení obnovit původní nastavení.
 
-## Přepis a soukromí
+## Formáty a soukromí
 
-Zvuk se ukládá jako Opus, video jako VP8 s Opusem. Volitelný WAV má 16 kHz, mono a 16 bitů. Převod a experimentální přepis zpracovávají celé soubory v paměti do vstupní velikosti 500 MB. I menší soubor může překročit možnosti zařízení. Pro dlouhé přednášky preferujte samotný zvuk.
+Zvuk se ukládá jako Opus, video jako VP8 s Opusem. Volitelný převod do WAV (mono, 16 kHz, 16 bitů) zpracovává celý soubor v paměti. Vstup může mít nejvýše 500 MB. U delších nahrávek si nejprve uložte WebM.
 
-Přepis do češtiny, slovenštiny nebo angličtiny lze upravit a stáhnout jako TXT. Po spuštění přepisu se z jsDelivr a Hugging Face načítá Transformers.js 3.8.1, běhové prostředí a vícejazyčný Whisper Base (výchozí) nebo Tiny. Tyto služby uvidí síťový požadavek včetně IP adresy. Aplikace nahrávku nikam neposílá. Před použitím přepis ověřte.
+Záznamník zpracovává nahrávky přímo v prohlížeči a nikam je neodesílá. Na sdíleném počítači po kontrole staženého souboru smažte pracovní kopii a zkontrolujte složku se staženými soubory.
 
 ## Nasazení
 
@@ -34,7 +36,7 @@ Cloudflare Pages • větev `main` • framework None • build `exit 0` • vý
 
 Pro lokální vývoj spusťte `python -m http.server 8000 --directory public` a otevřete http://localhost:8000. Na webu je nutné HTTPS. Při změnách statických souborů zvyšte verzi cache v public/sw.js. Pro přechod na novou verzi zavřete všechny karty aplikace až po uložení nahrávky.
 
-Web lze v podporovaných prohlížečích instalovat jako PWA. Odkaz v zápatí vytvoří samostatné HTML se systémovým písmem bez nutnosti instalace. Pro načtení modelu počítejte s připojením. Úložiště místního souboru se může lišit od webu.
+Web lze v podporovaných prohlížečích instalovat jako PWA. Odkaz v zápatí vytvoří samostatné HTML se systémovým písmem bez nutnosti instalace. Úložiště místního souboru se může lišit od webu.
 
 Písmo Inter je součástí webu včetně [licence SIL OFL](public/Inter-LICENSE.txt).
 
@@ -48,7 +50,7 @@ Po úspěšném nasazení otevřete [produkční adresu Pages](https://zaznamnik
 
 [Kontroly Záznamníku](https://github.com/vmanena/zaznamnik/actions/workflows/kontroly.yml) se spouštějí při pushi, u pull requestů a ručně přes **Run workflow**. Běží nezávisle na Cloudflare Pages. Případná chyba sama nezastaví nasazení.
 
-Kontroluje se syntaxe JavaScriptu a zvýšení čísla cache v `public/sw.js` při změně souborů v `public/`. Test v Chromiu používá generovaný tón a obraz místo výběru skutečné karty. Ověří oba režimy WebM, převod do WAV, obnovení pracovní kopie po zavření karty, dostupnost PWA bez připojení a nahrávání v offline HTML. Nestahuje model Whisper ani netestuje jeho přesnost.
+Kontroluje se syntaxe JavaScriptu a zvýšení čísla cache v `public/sw.js` při změně souborů v `public/`. Test v Chromiu používá generovaný tón a obraz místo výběru skutečné karty. Ověří oba režimy WebM, převod do WAV, obnovení pracovní kopie po zavření karty, dostupnost PWA bez připojení a nahrávání v offline HTML.
 
 Pro místní běh použijte Python 3.11 nebo novější, Node.js, Git a FFmpeg včetně ffprobe. V kořeni repozitáře s aktivním virtuálním prostředím spusťte:
 

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jak to funguje? | Záznamník</title>
+    <meta
+      name="description"
+      content="Jak nahrát zvuk nebo video z jedné karty, uložit soubor a obnovit přerušený záznam."
+    />
+    <link rel="icon" href="../icon.svg" />
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(../latin.woff2);
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Inter;
+        src: url(../latin-ext.woff2);
+        unicode-range: U+0100-024F;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f6f2;
+        color: #151618;
+        font:
+          16px/1.65 Inter,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(92%, 760px);
+        margin: clamp(20px, 5vh, 64px) auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+        text-decoration-color: #999;
+      }
+      a:hover {
+        text-decoration-color: black;
+      }
+      .brand {
+        font-weight: 750;
+        font-size: 23px;
+        letter-spacing: -0.05em;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-decoration: none;
+      }
+      .brand:before {
+        content: "";
+        width: 16px;
+        height: 16px;
+        border: 7px solid #ffda38;
+        border-radius: 50%;
+        background: #151618;
+      }
+      h1 {
+        font-size: clamp(33px, 6vw, 48px);
+        letter-spacing: -0.05em;
+        line-height: 1.13;
+        margin: 36px 0 20px;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.035em;
+        line-height: 1.3;
+        margin: 0 0 14px;
+      }
+      p {
+        margin: 0 0 12px;
+      }
+      p:last-child {
+        margin: 0;
+      }
+      .dark,
+      article {
+        padding: clamp(18px, 4vw, 32px);
+        border-radius: 20px;
+      }
+      .dark {
+        color: white;
+        background: #18191c;
+        font-size: 18px;
+      }
+      .dark strong {
+        color: #ffda38;
+      }
+      article {
+        background: white;
+        border: 1px solid #dddeda;
+        margin: 16px 0;
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+        counter-reset: step;
+        margin: 0;
+      }
+      li {
+        position: relative;
+        padding-left: 40px;
+        margin-top: 16px;
+      }
+      li:before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: -1px;
+        width: 28px;
+        line-height: 28px;
+        text-align: center;
+        border-radius: 50%;
+        background: #ffda38;
+        font-weight: 700;
+      }
+      section + section {
+        border-top: 1px solid #dddeda;
+        margin-top: 24px;
+        padding-top: 24px;
+      }
+      details {
+        margin: 12px 0;
+      }
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+      }
+      details p {
+        margin: 10px 0;
+      }
+      .back {
+        display: block;
+        text-align: center;
+        background: #ffda38;
+        font-weight: 700;
+        text-decoration: none;
+        border-radius: 12px;
+        padding: 14px;
+      }
+      footer {
+        font-size: 14px;
+        margin: 18px 0;
+        color: #515459;
+      }
+
+      .coffee {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 18px 0;
+        margin: 20px 0 0;
+        border-top: 1px solid #deded9;
+        font-size: 15px;
+        text-align: center;
+      }
+      .coffee a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #151618;
+        text-decoration: none;
+        font-weight: 650;
+        padding: 7px 13px;
+        border: 1px solid #dec04a;
+        border-radius: 20px;
+        background: #fff5be;
+      }
+      .coffee a:hover,
+      .coffee a:focus-visible {
+        background: #ffda38;
+      }
+      .coffee svg {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="../">Záznamník</a
+        ><a href="../">Zpět k nahrávání</a>
+      </header>
+      <h1>Jak to funguje?</h1>
+      <div class="dark">
+        <strong>Nahráváte jen vybranou kartu.</strong> Můžete si pustit přednášku a v jiné kartě dál pracovat. Zvuk z ostatních karet ani váš mikrofon se do záznamu nepřimíchají.
+      </div>
+      <article>
+        <section>
+          <h2>První nahrávka ve třech krocích</h2>
+          <ol>
+            <li><b>Připravte si video.</b> V Chromu nebo Edge na počítači otevřete stránku s videem a pozastavte ho. V jiné kartě otevřete Záznamník. Pokud chcete poslouchat jen výklad, ponechte volbu <b>Pouze zvuk</b>.</li>
+            <li><b>Vyberte zdroj.</b> Klikněte na <b>Vybrat kartu a nahrávat</b>. V nabídce prohlížeče označte kartu s videem, zapněte <b>Sdílet zvuk karty</b> a potvrďte sdílení.</li>
+            <li><b>Spusťte přehrávání.</b> Vraťte se do Záznamníku a podívejte se, zda se hýbe ukazatel zvuku. Až budete hotovi, klikněte na <b>Zastavit a uložit</b>.</li>
+          </ol>
+          <p><b>Tip na první pokus</b> · V pokročilém nastavení zadejte limit 0,5 minuty. Po půl minutě si záznam přehrajte a zkontrolujte zvuk. Před delším nahráváním vraťte limit na 0.</p>
+        </section>
+        <section>
+          <h2>Proč prohlížeč žádá o sdílení?</h2>
+          <p>Slovem „sdílet“ prohlížeč označuje i předání zvuku a obrazu z jedné karty do druhé. Vy určíte, kterou kartu smí Záznamník zachytit. I při nahrávání samotného zvuku se proto může zobrazit náhled obrazu.</p>
+          <p><b>Záznamník nahrávku nikam neodesílá.</b> Při volbě Pouze zvuk uloží jen zvukovou stopu. Pokud ve vybrané kartě spustíte něco dalšího, může se to do záznamu také dostat.</p>
+          <details><summary>Co přesně dělá prohlížeč?</summary>
+            <p>Funkce <code>getDisplayMedia()</code> otevře výběr karty. Web Audio API měří úroveň zvuku a MediaRecorder průběžně vytváří jeden soubor WebM. Nahrávání běží v reálném čase. Hodinová přednáška při běžné rychlosti zabere hodinu.</p>
+          </details>
+        </section>
+        <section>
+          <h2>Musím hlídat začátek a konec?</h2>
+          <p>V nabídce <b>Časovač a pokročilé nastavení</b> můžete určit délku nahrávání v minutách. Nula znamená ruční zastavení, pokud nemáte zapnuté ukončení po tichu.</p>
+          <details><summary>Jak funguje spuštění a zastavení podle zvuku?</summary>
+            <p>Záznamník může počkat na první zvuk. Zachytí i úvodní znělku, při rychlém začátku řeči ale může chybět kousek prvního slova. Časový limit se počítá od začátku nahrávání.</p>
+            <p>Po 30, 60 nebo 120 sekundách ticha může nahrávání automaticky skončit. Delší pauzu uprostřed výkladu může Záznamník považovat za konec. U takových přednášek raději použijte časovač.</p>
+          </details>
+          <details><summary>Můžu přitom pracovat v jiné kartě?</summary>
+            <p>Ano. Pokud se video na pozadí zastaví, dejte obě okna vedle sebe. Na pozadí mohou mít časovače zpoždění. Volba <b>Zabránit automatickému zhasnutí obrazovky</b> vyžaduje viditelný Záznamník a nezaručí, že se počítač neuspí.</p>
+            <p>Při delší nahrávce doporučuji dočasně vypnout automatické uspávání a po skončení vrátit původní nastavení. Nezavírejte víko notebooku ani jednu z karet.</p>
+          </details>
+        </section>
+        <section>
+          <h2>Kam se záznam uloží?</h2>
+          <p>Po zastavení se prohlížeč pokusí stáhnout soubor <b>WebM</b>. Hledejte ho mezi staženými soubory. Pokud ho tam nenajdete, použijte tlačítko <b>Stáhnout WebM</b> pod přehrávačem.</p>
+          <details><summary>Kdy se hodí WAV?</summary>
+            <p>WebM je úsporný a může obsahovat i obraz. Pokud váš zvukový editor WebM neotevře, zvolte <b>Převést do WAV</b>. Získáte samotný zvuk vhodný pro mluvené slovo (mono, 16 kHz, 16 bitů). Převod nezlepší původní kvalitu.</p>
+            <p>Limit 500 MB platí pro vstup do převodu na WAV. Samotné nahrávání omezuje hlavně dostupné místo a paměť zařízení.</p>
+          </details>
+          <details><summary>Kolik místa potřebuji?</summary>
+            <p>Hodina zvuku zabere přibližně 43 MB, s obrazem asi 850 MB. Údaj o volném místě je odhad prohlížeče. Počítejte s místem pro pracovní kopii i stažený soubor.</p>
+          </details>
+        </section>
+        <section>
+          <h2>Co když omylem zavřu kartu?</h2>
+          <p>Pokud je zapnuté průběžné ukládání, Záznamník přibližně každých pět sekund připíše další část do pracovní kopie v úložišti prohlížeče. Otevřete stejnou adresu ve stejném profilu a v části <b>Pracovní kopie v tomto prohlížeči</b> zvolte <b>Otevřít záznam</b>.</p>
+          <p>Poslední sekundy mohou chybět. Obnova nemusí vyjít, například po vymazání dat webu nebo zavření anonymního okna.</p>
+          <details><summary>Jak nahrávku odstraním ze sdíleného počítače?</summary>
+            <p>Po kontrole staženého souboru zvolte <b>Smazat pracovní kopii</b>. Při úspěšném uložení přes <b>Uložit jako…</b> ji Záznamník odstraní sám. Stažené soubory spravujete zvlášť. Zkontrolujte i případnou synchronizaci složky s cloudem.</p>
+          </details>
+        </section>
+        <section>
+          <h2>Na co si dát pozor?</h2>
+          <p>Nahrávejte jen obsah, ke kterému máte oprávnění. Některé služby zachycení obrazu či zvuku omezují. Při nahrávání výuky myslete také na soukromí žáků a dalších účastníků.</p>
+        </section>
+      </article>
+      <a class="back" href="../">Zpět k nahrávání</a>
+      <div class="coffee">
+        <span>Pomohl vám návod?</span
+        ><a
+          href="https://buymeacoffee.com/vmanena"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Buy Me a Coffee · otevře se v nové kartě"
+          ><svg
+            aria-hidden="true"
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z M17 10h2a3 3 0 0 1 0 6h-2 M6 3v2 M10 2v3 M14 3v2"
+            /></svg
+          >Pozvěte mě na kafe</a
+        >
+      </div>
+      <footer><a href="https://manena.info">Václav Maněna</a> · <a href="https://github.com/vmanena/zaznamnik">Zdrojový kód</a></footer>
+    </main>
+  </body>
+</html>

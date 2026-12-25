@@ -453,7 +453,6 @@ function show(file, name, key) {
   $("preview").style.height = name.endsWith("-video.webm") ? "auto" : "58px";
   put("title", "Záznam · " + fmt(file.size));
   $("result").hidden = false;
-  $("text").hidden = $("txt").hidden = true;
   put("msg", "");
 }
 function task(id, run) {
@@ -504,7 +503,7 @@ function dl(blob, ext) {
 }
 async function pcm(file) {
   if (file.size > 500e6)
-    throw Error("Pro soubory nad 500 MB použijte externí převod nebo přepis.");
+    throw Error("Pro soubory nad 500 MB použijte externí převod.");
   const ctx = new OfflineAudioContext(1, 1, 16000),
     buf = await ctx.decodeAudioData(await file.arrayBuffer());
   const mono = buf.getChannelData(0);
@@ -545,85 +544,6 @@ task("wav", async ({ file }) => {
   dl(new Blob([b], { type: "audio/wav" }), "wav");
   put("msg", "WAV je připraven.");
 });
-async function speech() {
-  self.onmessage = async ({ data }) => {
-    try {
-      const { pipeline, env } =
-        await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js");
-      env.allowLocalModels = false;
-      env.backends.onnx.wasm.numThreads = 1;
-      const model = await pipeline(
-        "automatic-speech-recognition",
-        "onnx-community/whisper-" + data.variant,
-        { device: "wasm", dtype: "q8" },
-      );
-      postMessage({ ready: true });
-      const r = await model(data.samples, {
-        language: data.lang,
-        task: "transcribe",
-        chunk_length_s: 30,
-        stride_length_s: 5,
-        // Limit decoding loops without banning normal repeated syllables.
-        no_repeat_ngram_size: 6,
-      });
-      postMessage({ text: r.text });
-    } catch (e) {
-      postMessage({ error: e.message });
-    }
-  };
-}
-function suspectTranscript(text) {
-  // Flag repeated fragments for review without deleting any of the user's text.
-  return /(.{1,32})\1{7,}/u.test(text.toLowerCase().replace(/\s+/gu, " "));
-}
-task("transcribe", async ({ file }) => {
-  const variant = $("variant").value;
-  if (
-    !$("text").hidden &&
-    $("text").value &&
-    !confirm(
-      "Po dokončení se nahradí dosavadní přepis včetně vašich úprav. Pokračovat?",
-    )
-  ) {
-    put("msg", "Původní přepis zůstal zachován.");
-    return;
-  }
-  const samples = await pcm(file),
-    w = worker(speech);
-  put(
-    "msg",
-    variant === "base" ? "Načítám Whisper Base…" : "Načítám Whisper Tiny…",
-  );
-  try {
-    await new Promise((ok, no) => {
-      w.onerror = () => no(Error("Model se nepodařilo spustit."));
-      w.onmessage = ({ data }) => {
-        if (data.ready) return put("msg", "Přepisuji na tomto zařízení…");
-        if (data.error) return no(Error(data.error));
-        if (!data.text?.trim())
-          return no(
-            Error("Model nerozpoznal žádnou řeč. Zkontrolujte zvuk a jazyk."),
-          );
-        $("text").hidden = $("txt").hidden = false;
-        $("text").value = data.text;
-        put(
-          "msg",
-          suspectTranscript(data.text)
-            ? "V přepisu se opakuje stejný úsek. Zkontrolujte zvuk a jazyk nebo zkuste jiný model."
-            : "Přepis dokončen. Zkontrolujte prosím výsledek.",
-        );
-        ok();
-      };
-      w.postMessage({ samples, variant, lang: $("lang").value }, [
-        samples.buffer,
-      ]);
-    });
-  } finally {
-    w.terminate();
-  }
-});
-$("txt").onclick = () =>
-  dl(new Blob([$("text").value], { type: "text/plain;charset=utf-8" }), "txt");
 if (!offline) {
   navigator.serviceWorker?.register("./sw.js").catch(() => {});
   Promise.all(
@@ -647,8 +567,6 @@ if (!offline) {
     .catch(() => ($("offline").hidden = true));
 } else {
   $("offline").hidden = true;
-  document
-    .querySelectorAll("a.info")
-    .forEach((a) => (a.href = "https://zaznamnik.manena.info/prepis/"));
+  $("help").href = "https://zaznamnik.manena.info/jak-to-funguje/";
 }
 init();

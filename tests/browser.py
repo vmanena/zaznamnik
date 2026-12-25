@@ -74,9 +74,7 @@ def run(browser, url, folder):
     page.goto(url)
     expect(page.locator("h1")).to_have_text("Záznamník")
     page.evaluate("async () => { await navigator.serviceWorker.ready }")
-    assert page.input_value("#variant") == "base"
-    assert page.evaluate("suspectTranscript('politici' + 'čič'.repeat(20))")
-    assert not page.evaluate("suspectTranscript('Vítejte na dnešní přednášce.')")
+    expect(page.locator("#result textarea")).to_have_count(0)
     for mode in ("audio", "video"):
         record(page, folder, mode)
     standalone = folder / "offline.html"
@@ -106,8 +104,9 @@ def run(browser, url, folder):
     page.reload()
     expect(page.locator("#start")).to_be_enabled()
     assert page.evaluate("typeof show") == "function"
-    page.goto(url + "prepis/")
-    expect(page.locator("h1")).to_contain_text("Jak funguje přepis")
+    expect(page.locator("#wav")).to_have_count(1)
+    page.goto(url + "jak-to-funguje/")
+    expect(page.locator("h1")).to_have_text("Jak to funguje?")
     page.goto(standalone.as_uri())
     expect(page.locator("#offline")).to_be_hidden()
     record(page, folder, "audio")
