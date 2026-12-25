@@ -230,7 +230,7 @@
           <p>
             Samotný web doručuje Cloudflare Pages. Teprve po spuštění přepisu si
             prohlížeč vyžádá potřebné programové soubory ze služby jsDelivr a
-            model <b>Whisper Tiny</b> z Hugging Face.
+            vybraný model <b>Whisper Base nebo Tiny</b> z Hugging Face.
           </p>
           <p>
             Při prvním použití může načítání chvíli trvat. Prohlížeč může
@@ -241,9 +241,11 @@
             <summary>Co je Whisper a WebAssembly?</summary>
             <p>
               Whisper je model umělé inteligence, který rozpoznává mluvenou řeč.
-              Záznamník používá jeho menší vícejazyčnou variantu Tiny. Knihovna
-              Transformers.js rozdělí zvuk na krátké překrývající se úseky a
-              předá je modelu.
+              Výchozí vícejazyčný model Base potřebuje více paměti než Tiny.
+              Pokud se v přepisu opakují nesmyslné slabiky, ověřte jazyk a
+              zkuste druhý model. Před dalším pokusem si uložte upravený text.
+              Knihovna Transformers.js rozdělí zvuk na krátké překrývající se
+              úseky a předá je modelu.
             </p>
             <p>
               WebAssembly (Wasm) je technologie zabudovaná v prohlížeči. Díky ní
@@ -312,6 +314,10 @@
       </div>
       <footer>
         <a href="https://github.com/vmanena/zaznamnik">Zdrojový kód</a> ·
+        <a href="https://huggingface.co/onnx-community/whisper-base"
+          >Whisper Base</a
+        >
+        ·
         <a href="https://huggingface.co/onnx-community/whisper-tiny"
           >Whisper Tiny</a
         >

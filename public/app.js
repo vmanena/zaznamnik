@@ -554,7 +554,7 @@ async function speech() {
       env.backends.onnx.wasm.numThreads = 1;
       const model = await pipeline(
         "automatic-speech-recognition",
-        "onnx-community/whisper-tiny",
+        "onnx-community/whisper-" + data.variant,
         { device: "wasm", dtype: "q8" },
       );
       postMessage({ ready: true });
@@ -563,6 +563,8 @@ async function speech() {
         task: "transcribe",
         chunk_length_s: 30,
         stride_length_s: 5,
+        // Limit decoding loops without banning normal repeated syllables.
+        no_repeat_ngram_size: 6,
       });
       postMessage({ text: r.text });
     } catch (e) {
@@ -570,22 +572,51 @@ async function speech() {
     }
   };
 }
+function suspectTranscript(text) {
+  // Flag repeated fragments for review without deleting any of the user's text.
+  return /(.{1,32})\1{7,}/u.test(text.toLowerCase().replace(/\s+/gu, " "));
+}
 task("transcribe", async ({ file }) => {
+  const variant = $("variant").value;
+  if (
+    !$("text").hidden &&
+    $("text").value &&
+    !confirm(
+      "Po dokončení se nahradí dosavadní přepis včetně vašich úprav. Pokračovat?",
+    )
+  ) {
+    put("msg", "Původní přepis zůstal zachován.");
+    return;
+  }
   const samples = await pcm(file),
     w = worker(speech);
-  put("msg", "Načítám Whisper Tiny…");
+  put(
+    "msg",
+    variant === "base" ? "Načítám Whisper Base…" : "Načítám Whisper Tiny…",
+  );
   try {
     await new Promise((ok, no) => {
       w.onerror = () => no(Error("Model se nepodařilo spustit."));
       w.onmessage = ({ data }) => {
         if (data.ready) return put("msg", "Přepisuji na tomto zařízení…");
         if (data.error) return no(Error(data.error));
+        if (!data.text?.trim())
+          return no(
+            Error("Model nerozpoznal žádnou řeč. Zkontrolujte zvuk a jazyk."),
+          );
         $("text").hidden = $("txt").hidden = false;
         $("text").value = data.text;
-        put("msg", "Přepis dokončen.");
+        put(
+          "msg",
+          suspectTranscript(data.text)
+            ? "V přepisu se opakuje stejný úsek. Zkontrolujte zvuk a jazyk nebo zkuste jiný model."
+            : "Přepis dokončen. Zkontrolujte prosím výsledek.",
+        );
         ok();
       };
-      w.postMessage({ samples, lang: $("lang").value }, [samples.buffer]);
+      w.postMessage({ samples, variant, lang: $("lang").value }, [
+        samples.buffer,
+      ]);
     });
   } finally {
     w.terminate();

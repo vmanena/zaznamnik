@@ -547,10 +547,9 @@
         <details>
           <summary>Místní přepis řeči · beta</summary>
           <p>
-            Po kliknutí se z jsDelivr a Hugging Face načte software a
-            vícejazyčný model Whisper Tiny. Přepis běží na vašem počítači. Za
-            minuty přepisu se neplatí. Rychlost závisí na výkonu zařízení.
-            Výsledek zkontrolujte.
+            Po kliknutí se z jsDelivr a Hugging Face načte software a vybraný
+            model Whisper. Přepis běží na vašem počítači. Za minuty přepisu se
+            neplatí. Rychlost závisí na výkonu zařízení. Výsledek zkontrolujte.
             <a class="info" href="./prepis/" target="_blank" rel="noopener"
               >Jak funguje přepis?</a
             >
@@ -562,11 +561,23 @@
               <option value="english">Angličtina</option>
             </select></label
           >
+          <label
+            >Model přepisu<select id="variant">
+              <option value="base">
+                Whisper Base · větší model
+              </option>
+              <option value="tiny">Whisper Tiny · menší model</option>
+            </select></label
+          >
+          <small
+            >Base vyžaduje více času a paměti. Při prvním použití se stáhne
+            přibližně 80 MB dat modelu.</small
+          >
           <button id="transcribe">Načíst model a přepsat</button
           ><textarea id="text" aria-label="Přepis" hidden></textarea
           ><button id="txt" hidden>Stáhnout TXT</button>
         </details>
-        <div id="msg" role="status"></div>
+        <div id="msg" role="status" aria-live="polite"></div>
       </article>
       <div id="privacy">
         <strong

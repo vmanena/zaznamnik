@@ -74,6 +74,9 @@ def run(browser, url, folder):
     page.goto(url)
     expect(page.locator("h1")).to_have_text("Záznamník")
     page.evaluate("async () => { await navigator.serviceWorker.ready }")
+    assert page.input_value("#variant") == "base"
+    assert page.evaluate("suspectTranscript('politici' + 'čič'.repeat(20))")
+    assert not page.evaluate("suspectTranscript('Vítejte na dnešní přednášce.')")
     for mode in ("audio", "video"):
         record(page, folder, mode)
     standalone = folder / "offline.html"

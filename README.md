@@ -26,7 +26,7 @@ Aplikace nepoužívá mikrofon. Nahrávejte jen obsah, ke kterému máte oprávn
 
 Zvuk se ukládá jako Opus, video jako VP8 s Opusem. Volitelný WAV má 16 kHz, mono a 16 bitů. Převod a experimentální přepis zpracovávají celé soubory v paměti do vstupní velikosti 500 MB. I menší soubor může překročit možnosti zařízení. Pro dlouhé přednášky preferujte samotný zvuk.
 
-Přepis do češtiny, slovenštiny nebo angličtiny lze upravit a stáhnout jako TXT. Po spuštění přepisu se z jsDelivr a Hugging Face načítá Transformers.js 3.8.1, běhové prostředí a vícejazyčný Whisper Tiny. Tyto služby uvidí síťový požadavek včetně IP adresy. Aplikace nahrávku nikam neposílá. Před použitím přepis ověřte.
+Přepis do češtiny, slovenštiny nebo angličtiny lze upravit a stáhnout jako TXT. Po spuštění přepisu se z jsDelivr a Hugging Face načítá Transformers.js 3.8.1, běhové prostředí a vícejazyčný Whisper Base (výchozí) nebo Tiny. Tyto služby uvidí síťový požadavek včetně IP adresy. Aplikace nahrávku nikam neposílá. Před použitím přepis ověřte.
 
 ## Nasazení
 
