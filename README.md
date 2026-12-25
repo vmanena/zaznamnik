@@ -24,6 +24,12 @@ Aplikace nepoužívá mikrofon. Nahrávejte jen obsah, ke kterému máte oprávn
 
 Skutečná velikost se může lišit. Pokud chcete nahrávat potichu, v podporovaném prohlížeči zapněte **Ztlumit poslech během nahrávání**. Zvuk v přehrávači nechte zapnutý a ověřte, že ukazatel v Záznamníku reaguje.
 
+## Ořez obrazu
+
+V režimu **Obraz a zvuk** otevřete **Časovač a pokročilé nastavení** a zaškrtněte **Nahrávat pouze vybranou oblast**. Vyberte zdrojovou kartu se zvukem, tažením v náhledu vyznačte obdélník (nebo zadejte souřadnice v pixelech) a potvrďte. Nahrává se pouze vybraný obraz a celý zvuk sdílené karty, ve WebM. Ořez probíhá lokálně před zakódováním.
+
+Nechte Záznamník viditelný, ideálně v samostatném okně vedle zdroje, a neměňte velikost ani rozložení jeho obsahu. Při změně rozlišení zdroje se záznam ukončí a uloží. Ořez zvyšuje nároky na výkon; nejprve doporučuji krátký test. Bitový tok zůstává stejný, skutečná velikost se může lišit.
+
 ## Tipy k delšímu nahrávání
 
 - Limit **0** ponechá nahrávání bez pevného časového omezení. Délku záznamu omezuje hlavně dostupné místo a paměť počítače.
@@ -63,7 +69,7 @@ Po úspěšném nasazení otevřete [produkční adresu Pages](https://zaznamnik
 
 [Kontroly Záznamníku](https://github.com/vmanena/zaznamnik/actions/workflows/kontroly.yml) se spouštějí při pushi, u pull requestů a ručně přes **Run workflow**. Běží nezávisle na Cloudflare Pages. Případná chyba sama nezastaví nasazení.
 
-Kontroluje se syntaxe JavaScriptu a zvýšení čísla cache v `public/sw.js` při změně souborů v `public/`. Test v Chromiu používá generovaný tón a obraz místo výběru skutečné karty. Ověří oba režimy WebM, převod do WAV, obnovení pracovní kopie po zavření karty, dostupnost PWA bez připojení a nahrávání v offline HTML.
+Kontroluje se syntaxe JavaScriptu a zvýšení čísla cache v `public/sw.js` při změně souborů v `public/`. Test v Chromiu používá generovaný tón a obraz místo výběru skutečné karty. Ověří oba režimy WebM, ořez obrazu včetně rozměrů a barev, převod do WAV, obnovení pracovní kopie po zavření karty, dostupnost PWA bez připojení a nahrávání v offline HTML.
 
 Pro místní běh použijte Python 3.11 nebo novější, Node.js, Git a FFmpeg včetně ffprobe. V kořeni repozitáře s aktivním virtuálním prostředím spusťte:
 

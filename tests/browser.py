@@ -16,7 +16,13 @@ SOURCE = """
 if (navigator.mediaDevices) navigator.mediaDevices.getDisplayMedia = async () => {
   const canvas = document.createElement('canvas');
   const paint = canvas.getContext('2d');
-  const timer = setInterval(() => paint.fillRect(0, 0, 20, 20), 50);
+  const timer = setInterval(() => {
+    paint.fillStyle = '#e00000';
+    paint.fillRect(0, 0, canvas.width / 2, canvas.height);
+    paint.fillStyle = '#0000e0';
+    paint.fillRect(canvas.width / 2, 0, canvas.width / 2, canvas.height);
+  }, 50);
+  window.testSource = canvas;
   const stream = canvas.captureStream(10);
   const [video] = stream.getVideoTracks();
   video.getSettings = () => ({displaySurface:'browser'});
@@ -26,6 +32,7 @@ if (navigator.mediaDevices) navigator.mediaDevices.getDisplayMedia = async () =>
   tone.connect(dest);
   tone.start();
   stream.addTrack(dest.stream.getAudioTracks()[0]);
+  window.testStream = stream;
   return stream;
 };
 """
@@ -74,6 +81,73 @@ def record(page, folder, mode):
     print("OK WebM + WAV", mode, flush=True)
 
 
+def crop_record(page, folder, filename="crop.webm"):
+    page.locator("#formats label").nth(1).click()
+    if not page.locator("#limit").is_visible():
+        page.locator("summary").first.click()
+    page.check("#crop")
+    page.fill("#limit", "0.03")
+    page.click("#start")
+    expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
+    # Cancel before creating any recorder or OPFS working copy.
+    page.click("#cropCancel")
+    expect(page.locator("#status")).to_contain_text("zrušen")
+    expect(page.locator("#start")).to_be_enabled()
+    assert page.evaluate("testStream.getTracks().every(t => t.readyState === 'ended')")
+    page.click("#start")
+    expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
+    stage = page.locator("#cropStage").bounding_box()
+    page.mouse.move(stage["x"] + stage["width"] * .6, stage["y"] + stage["height"] * .1)
+    page.mouse.down()
+    page.mouse.move(stage["x"] + stage["width"] * .9, stage["y"] + stage["height"] * .7, steps=6)
+    page.mouse.up()
+    assert 85 <= int(page.locator("#cropW").input_value()) <= 95
+    page.click("#cropReset")
+    page.fill("#cropX", "160")
+    page.locator("#cropX").press("Tab")
+    page.fill("#cropY", "20")
+    page.locator("#cropY").press("Tab")
+    page.fill("#cropW", "100")
+    page.locator("#cropW").press("Tab")
+    page.fill("#cropH", "80")
+    page.locator("#cropH").press("Tab")
+    target = folder / filename
+    download(page, "#cropConfirm", target)
+    check_media(target, True)
+    dimensions = subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", "-of", "csv=p=0", str(target)
+    ], text=True).strip()
+    assert dimensions == "100,80", dimensions
+    # The source has a red left half and blue right half. The crop is entirely blue.
+    pixels = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-i", str(target), "-frames:v", "1",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "-"
+    ])
+    assert len(pixels) == 100 * 80 * 3, len(pixels)
+    assert sum(pixels[2::3]) > 5 * sum(pixels[0::3]), "Incorrect source region"
+    expect(page.locator("#crop-source, .crop-source")).to_have_count(0)
+    assert page.evaluate("testStream.getTracks().every(t => t.readyState === 'ended')")
+    print("OK ořez obrazu + zvuk, výběr myší, zrušení a správné pixely", flush=True)
+
+
+def crop_resize(page, folder):
+    page.fill("#limit", "0")
+    page.click("#start")
+    expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
+    page.click("#cropConfirm")
+    expect(page.locator("#status")).to_contain_text("Nahrávám vybranou oblast")
+    page.wait_for_timeout(1200)
+    with page.expect_download(timeout=20000) as event:
+        page.evaluate("testSource.width += 20")
+    target = folder / "crop-resized.webm"
+    event.value.save_as(target)
+    expect(page.locator("#status")).to_contain_text("Rozlišení zdroje se změnilo")
+    check_media(target, True)
+    expect(page.locator(".crop-source")).to_have_count(0)
+    print("OK bezpečné ukončení ořezu po změně rozlišení", flush=True)
+
+
 def run(browser, url, folder):
     ctx = browser.new_context()
     errors = []
@@ -97,6 +171,8 @@ def run(browser, url, folder):
     for mode in ("audio", "compact", "video"):
         record(page, folder, mode)
     assert (folder / "compact.webm").stat().st_size < (folder / "audio.webm").stat().st_size
+    crop_record(page, folder)
+    crop_resize(page, folder)
     standalone = folder / "offline.html"
     download(page, "#offline", standalone)
 
@@ -135,6 +211,7 @@ def run(browser, url, folder):
     badge.evaluate("(image) => image.decode()")
     expect(page.locator("#offline")).to_be_hidden()
     record(page, folder, "audio")
+    crop_record(page, folder, "offline-crop.webm")
     assert not errors, errors
     for selector in ("#header-help", "#help"):
         expect(page.locator(selector)).to_have_attribute(
