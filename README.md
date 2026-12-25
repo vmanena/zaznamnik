@@ -1,28 +1,41 @@
 # Záznamník
 
-Nahrávejte zvuk i video z webových stránek přímo v prohlížeči. Zdarma, bez registrace a v soukromí.
+Nahrávejte zvuk i video z webových stránek přímo v prohlížeči. Zdarma, bez registrace a instalace. Nahrávky zůstávají u vás.
 
-[Jak to funguje?](https://zaznamnik.manena.info/jak-to-funguje/)
+[**Spustit Záznamník**](https://zaznamnik.manena.info/) · [Jak to funguje?](https://zaznamnik.manena.info/jak-to-funguje/)
 
 ## První záznam
 
 1. V Chromu nebo Edge na počítači si v nové kartě nebo okně otevřete stránku, kterou chcete nahrávat. Přehrávání pozastavte.
-2. Vraťte se do Záznamníku. Zvolte zvuk nebo obraz se zvukem.
-3. Pro první test nastavte v pokročilém nastavení limit 0,5 minuty.
-4. Klikněte na **Vybrat kartu a nahrávat**, zvolte kartu s videem a povolte sdílení zvuku karty.
-5. Spusťte video. Ukazatel zvuku by měl reagovat. Po skončení si zkontrolujte stažený WebM.
+2. Vraťte se do Záznamníku. Vyberte **Pouze zvuk** nebo **Obraz a zvuk**.
+3. Pro první test nastavte v části **Časovač a pokročilé nastavení** limit 0,5 minuty.
+4. Klikněte na **Vybrat kartu a nahrávat**, vyberte kartu s přehrávačem, zapněte **Sdílet zvuk karty** a potvrďte sdílení.
+5. Na vybrané kartě spusťte přehrávání. Ukazatel zvuku by měl reagovat. Po skončení si zkontrolujte stažený WebM.
 
 Aplikace nepoužívá mikrofon. Nahrávejte jen obsah, ke kterému máte oprávnění. Některé služby zachycení obsahu omezují.
 
-## Dlouhé záznamy a obnova
+## Jakou kvalitu vybrat?
 
-- Limit 0 ponechá nahrávání bez pevného časového omezení. Hodina zvuku při 96 kb/s zabere přibližně 43 MB, v režimu **Úsporný zvuk pro řeč** při 32 kb/s asi 14 MB, s videem při 1,8 Mb/s celkem asi 853 MB. Skutečná velikost se liší.
-- Během záznamu se data přibližně po pěti sekundách připisují do jediného pracovního WebM v OPFS. Zobrazená kvóta prohlížeče je odhad. Počítejte s místem i pro export. Při pomalém zápisu, nedostatku místa nebo chybě může záznam skončit dříve.
+| Co nahráváte | Nastavení | Odhad za hodinu ve WebM |
+| --- | --- | ---: |
+| Přednáška nebo rozhovor s dobře srozumitelným hlasem | Pouze zvuk + Úsporný zvuk pro řeč (32 kb/s) | 14 MB |
+| Hudba nebo hůře srozumitelná řeč | Pouze zvuk (96 kb/s) | 43 MB |
+| Video včetně zvuku | Obraz a zvuk (1,8 Mb/s pro obraz) | 853 MB |
+
+Skutečná velikost se může lišit. Pokud chcete nahrávat potichu, v podporovaném prohlížeči zapněte **Ztlumit poslech během nahrávání**. Zvuk v přehrávači nechte zapnutý a ověřte, že ukazatel v Záznamníku reaguje.
+
+## Tipy k delšímu nahrávání
+
+- Limit **0** ponechá nahrávání bez pevného časového omezení. Délku záznamu omezuje hlavně dostupné místo a paměť počítače.
+- Volby **Začít až při prvním zvuku** a **Ukončit po tichu** se řídí hlasitostí. Ticho uvnitř přednášky může ukončit nahrávání. Zvuk začátku může být krátce oříznut. Na pozadí mohou časovače reagovat později.
+- Volba **Zabránit automatickému zhasnutí obrazovky** funguje pouze při viditelné stránce. Po spuštění přehrávání se vraťte k Záznamníku a zkontrolujte úroveň zvuku. Pokud se přehrávání zastaví, zobrazte obě okna vedle sebe. Při návratu na kartu aplikace znovu požádá o udržení zapnuté obrazovky. Systém může požadavek odmítnout. Při delším záznamu doporučuji dočasně vypnout automatické uspávání počítače a po skončení obnovit původní nastavení.
+
+## Pracovní kopie a obnova záznamu
+
+- Během záznamu se data přibližně po pěti sekundách připisují do jediného pracovního souboru WebM v místním úložišti prohlížeče (OPFS). Zobrazená kvóta prohlížeče je odhad. Počítejte s místem i pro export. Při pomalém zápisu, nedostatku místa nebo chybě může záznam skončit dříve.
 - Po přerušení otevřete Záznamník na stejné adrese ve stejném profilu a vyberte pracovní kopii. Obnovuje se uložená část. Konec může chybět a neuzavřený soubor nemusí jít přehrát všude. Vymazání dat webu, anonymní režim či uvolnění úložiště prohlížečem mohou kopie odstranit.
 - Po běžném stažení zůstává pracovní kopie v prohlížeči. Po kontrole ji ručně smažte, zvlášť na sdíleném počítači. Volba **Uložit jako…** v podporovaném prohlížeči po dokončení zápisu a ověření velikosti pracovní kopii odstraní.
 - Bez pracovní kopie se celý záznam hromadí v paměti. Používejte pouze pro krátké testy.
-- Automatický začátek i konec se řídí hlasitostí. Ticho uvnitř přednášky může ukončit nahrávání. Zvuk začátku může být krátce oříznut. Na pozadí mohou časovače reagovat později.
-- Volba **Zabránit automatickému zhasnutí obrazovky** funguje pouze při viditelné stránce. Po spuštění přehrávání se vraťte k Záznamníku a zkontrolujte úroveň zvuku. Pokud se přehrávání zastaví, zobrazte obě okna vedle sebe. Při návratu na kartu aplikace znovu požádá o udržení zapnuté obrazovky. Systém může požadavek odmítnout. Při delším záznamu doporučuji dočasně vypnout automatické uspávání počítače a po skončení obnovit původní nastavení.
 
 ## Formáty a soukromí
 
@@ -30,13 +43,15 @@ Zvuk se ukládá jako Opus, video jako VP8 s Opusem. Volitelný převod do WAV (
 
 Záznamník zpracovává nahrávky přímo v prohlížeči a nikam je neodesílá. Na sdíleném počítači po kontrole staženého souboru smažte pracovní kopii a zkontrolujte složku se staženými soubory.
 
+## Použití offline
+
+Web lze v podporovaných prohlížečích instalovat jako PWA. Odkaz **Offline verze** v zápatí vytvoří samostatné HTML se systémovým písmem bez nutnosti instalace. Úložiště místního souboru se může lišit od webu.
+
 ## Nasazení
 
 Cloudflare Pages • větev `main` • framework None • build `exit 0` • výstupní adresář `public` • kořen repozitáře beze změny. Bez proměnných prostředí a backendu. Doménu zaznamnik.manena.info připojte v Custom domains.
 
 Pro lokální vývoj spusťte `python -m http.server 8000 --directory public` a otevřete http://localhost:8000. Na webu je nutné HTTPS. Při změnách statických souborů zvyšte verzi cache v public/sw.js. Pro přechod na novou verzi zavřete všechny karty aplikace až po uložení nahrávky.
-
-Web lze v podporovaných prohlížečích instalovat jako PWA. Odkaz v zápatí vytvoří samostatné HTML se systémovým písmem bez nutnosti instalace. Úložiště místního souboru se může lišit od webu.
 
 Písmo Inter je součástí webu včetně [licence SIL OFL](public/Inter-LICENSE.txt).
 
