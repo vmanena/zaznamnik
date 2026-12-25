@@ -330,6 +330,12 @@
       }
       #cropFields label { min-width: 0; font-size: 14px; margin: 8px 0; }
       #cropFields input { padding: 8px; }
+      #cropNotice {
+        background: #fff5be;
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin: 8px 0;
+      }
       #cropConfirm { background: #ffda38; border-color: #ffda38; }
       .crop-source {
         position: fixed;
@@ -732,7 +738,8 @@
           <label>Šířka (px)<input id="cropW" type="number" min="16" step="1" /></label>
           <label>Výška (px)<input id="cropH" type="number" min="16" step="1" /></label>
         </div>
-        <small>Po spuštění přehrávání se vraťte na Záznamník. Pokud se zdrojové rozlišení změní, nahrávání se ukončí.</small>
+        <div class="note" id="cropNotice" role="status" hidden></div>
+        <small>Po spuštění přehrávání se vraťte na Záznamník. Pokud se zdrojové rozlišení změní během nahrávání, záznam se ukončí.</small>
         <div class="row">
           <button type="button" id="cropReset">Celý obraz</button>
           <button type="button" id="cropCancel">Zrušit</button>

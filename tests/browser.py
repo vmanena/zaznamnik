@@ -165,6 +165,19 @@ def crop_record(page, folder, filename="crop.webm"):
     page.locator("#cropW").press("Tab")
     page.fill("#cropH", "80")
     page.locator("#cropH").press("Tab")
+    # Chrome can renegotiate the captured tab's resolution while the dialog is open.
+    # The dialog must remain open and preserve the relative crop, without starting.
+    page.evaluate("testSource.width = 600; testSource.height = 300")
+    expect(page.locator("#cropNotice")).to_contain_text("600 × 300", timeout=10000)
+    expect(page.locator("#cropDialog")).to_be_visible()
+    expect(page.locator("#cropConfirm")).to_be_enabled()
+    assert crop_rect(page) == [320, 40, 200, 160], crop_rect(page)
+    page.evaluate("testSource.width = 450; testSource.height = 225")
+    expect(page.locator("#cropNotice")).to_contain_text("450 × 225", timeout=10000)
+    expect(page.locator("#cropDialog")).to_be_visible()
+    expect(page.locator("#status")).to_have_text("Vyberte oblast obrazu")
+    assert crop_rect(page) == [240, 30, 150, 120], crop_rect(page)
+    print("OK výběr zůstává otevřený při opakované změně rozlišení", flush=True)
     target = folder / filename
     download(page, "#cropConfirm", target)
     check_media(target, True)
@@ -172,13 +185,13 @@ def crop_record(page, folder, filename="crop.webm"):
         "ffprobe", "-v", "error", "-select_streams", "v:0",
         "-show_entries", "stream=width,height", "-of", "csv=p=0", str(target)
     ], text=True).strip()
-    assert dimensions == "100,80", dimensions
+    assert dimensions == "150,120", dimensions
     # The source has a red left half and blue right half. The crop is entirely blue.
     pixels = subprocess.check_output([
         "ffmpeg", "-v", "error", "-i", str(target), "-frames:v", "1",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"
     ])
-    assert len(pixels) == 100 * 80 * 3, len(pixels)
+    assert len(pixels) == 150 * 120 * 3, len(pixels)
     assert sum(pixels[2::3]) > 5 * sum(pixels[0::3]), "Incorrect source region"
     expect(page.locator("#crop-source, .crop-source")).to_have_count(0)
     assert page.evaluate("testStream.getTracks().every(t => t.readyState === 'ended')")
