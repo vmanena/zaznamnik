@@ -26,7 +26,7 @@ Skutečná velikost se může lišit. Pokud chcete nahrávat potichu, v podporov
 
 ## Ořez obrazu
 
-V režimu **Obraz a zvuk** otevřete **Časovač a pokročilé nastavení** a zaškrtněte **Nahrávat pouze vybranou oblast**. Vyberte zdrojovou kartu se zvukem, tažením v náhledu vyznačte obdélník (nebo zadejte souřadnice v pixelech) a potvrďte. Nahrává se pouze vybraný obraz a celý zvuk sdílené karty, ve WebM. Ořez probíhá lokálně před zakódováním.
+V režimu **Obraz a zvuk** otevřete **Časovač a pokročilé nastavení** a zaškrtněte **Nahrávat pouze vybranou oblast**. Vyberte zdrojovou kartu se zvukem, tažením v náhledu vyznačte obdélník. Osm žlutých úchytů slouží ke změně rozměrů, tažením uvnitř výřez posunete. Můžete také zadat souřadnice v pixelech. Výběr potvrďte. Nahrává se pouze vybraný obraz a celý zvuk sdílené karty, ve WebM. Ořez probíhá lokálně před zakódováním.
 
 Nechte Záznamník viditelný, ideálně v samostatném okně vedle zdroje, a neměňte velikost ani rozložení jeho obsahu. Při změně rozlišení zdroje se záznam ukončí a uloží. Ořez zvyšuje nároky na výkon; nejprve doporučuji krátký test. Bitový tok zůstává stejný, skutečná velikost se může lišit.
 

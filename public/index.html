@@ -277,8 +277,43 @@
         position: absolute;
         border: 2px solid #ffda38;
         box-shadow: 0 0 0 150vmax #0008;
-        pointer-events: none;
+        cursor: move;
       }
+      #cropBox.full { cursor: crosshair; }
+      #cropBox [data-crop-handle] {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        transform: translate(-50%, -50%);
+        display: grid;
+        place-items: center;
+        touch-action: none;
+      }
+      #cropBox [data-crop-handle]::before {
+        content: "";
+        width: 12px;
+        height: 12px;
+        background: #ffda38;
+        border: 1px solid #18191c;
+        border-radius: 2px;
+        box-shadow: 0 0 0 1px #fff9;
+      }
+      #cropBox [data-crop-handle*="n"] { top: 0; }
+      #cropBox [data-crop-handle*="s"] { top: 100%; }
+      #cropBox [data-crop-handle*="w"] { left: 0; }
+      #cropBox [data-crop-handle*="e"] { left: 100%; }
+      #cropBox [data-crop-handle="n"],
+      #cropBox [data-crop-handle="s"] { left: 50%; cursor: ns-resize; }
+      #cropBox [data-crop-handle="w"],
+      #cropBox [data-crop-handle="e"] { top: 50%; cursor: ew-resize; }
+      #cropBox [data-crop-handle="nw"],
+      #cropBox [data-crop-handle="se"] { cursor: nwse-resize; }
+      #cropBox [data-crop-handle="ne"],
+      #cropBox [data-crop-handle="sw"] { cursor: nesw-resize; }
+      #cropBox.at-top [data-crop-handle*="n"] { top: 6px; }
+      #cropBox.at-bottom [data-crop-handle*="s"] { top: calc(100% - 6px); }
+      #cropBox.at-left [data-crop-handle*="w"] { left: 6px; }
+      #cropBox.at-right [data-crop-handle*="e"] { left: calc(100% - 6px); }
       #cropFields {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
@@ -661,8 +696,20 @@
       </article>
       <dialog id="cropDialog" aria-labelledby="cropTitle">
         <h2 id="cropTitle">Vyberte oblast obrazu</h2>
-        <p>Tažením vyznačte obdélník. Rozměry můžete upravit i v pixelech.</p>
-        <div id="cropStage"><div id="cropBox" aria-hidden="true"></div></div>
+        <p>Tažením vyznačte výřez. Žlutými úchyty změníte jeho rozměry,
+          tažením uvnitř výřez posunete. Můžete zadat i přesné rozměry v pixelech.</p>
+        <div id="cropStage">
+          <div id="cropBox" aria-hidden="true">
+            <span data-crop-handle="nw"></span>
+            <span data-crop-handle="n"></span>
+            <span data-crop-handle="ne"></span>
+            <span data-crop-handle="e"></span>
+            <span data-crop-handle="se"></span>
+            <span data-crop-handle="s"></span>
+            <span data-crop-handle="sw"></span>
+            <span data-crop-handle="w"></span>
+          </div>
+        </div>
         <div id="cropFields">
           <label>Vlevo (px)<input id="cropX" type="number" min="0" step="1" /></label>
           <label>Nahoře (px)<input id="cropY" type="number" min="0" step="1" /></label>

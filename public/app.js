@@ -236,7 +236,7 @@ async function croppedStream(source, onProblem) {
   input.setAttribute("aria-hidden", "true");
   input.srcObject = new MediaStream([original]);
   stage.prepend(input);
-  let canvasTrack, timer, frame, timeout, rect, width, height, anchor;
+  let canvasTrack, timer, frame, timeout, rect, width, height, drag;
   let disposed = false, fault = false, lastDraw = -Infinity;
   function dispose() {
     if (disposed) return;
@@ -264,6 +264,11 @@ async function croppedStream(source, onProblem) {
     fields[1].max = height - 16;
     fields[2].max = width - x;
     fields[3].max = height - y;
+    box.classList.toggle("at-left", x === 0);
+    box.classList.toggle("at-top", y === 0);
+    box.classList.toggle("at-right", x + w === width);
+    box.classList.toggle("at-bottom", y + h === height);
+    box.classList.toggle("full", w === width && h === height);
     Object.assign(box.style, {
       left: x / width * 100 + "%",
       top: y / height * 100 + "%",
@@ -279,11 +284,14 @@ async function croppedStream(source, onProblem) {
     }
     setRect(...values);
   }
-  function point(e) {
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  function point(e, bounded = true) {
     const b = input.getBoundingClientRect();
+    const x = (e.clientX - b.left) / b.width * width,
+      y = (e.clientY - b.top) / b.height * height;
     return {
-      x: Math.max(0, Math.min(width, (e.clientX - b.left) / b.width * width)),
-      y: Math.max(0, Math.min(height, (e.clientY - b.top) / b.height * height)),
+      x: bounded ? clamp(x, 0, width) : x,
+      y: bounded ? clamp(y, 0, height) : y,
     };
   }
   try {
@@ -306,7 +314,9 @@ async function croppedStream(source, onProblem) {
         input.removeEventListener("resize", resized);
         dialog.oncancel = null;
         stage.onpointerdown = stage.onpointermove = stage.onpointerup =
-          stage.onpointercancel = null;
+          stage.onpointercancel = stage.onlostpointercapture = null;
+        if (drag && stage.hasPointerCapture(drag.id)) stage.releasePointerCapture(drag.id);
+        drag = null;
         fields.forEach((el) => { el.onchange = null; });
         $("cropReset").onclick = $("cropConfirm").onclick = $("cropCancel").onclick = null;
         dialog.close();
@@ -327,18 +337,45 @@ async function croppedStream(source, onProblem) {
       };
       fields.forEach((el) => { el.onchange = readFields; });
       stage.onpointerdown = (e) => {
-        if (e.button !== 0 || !e.isPrimary) return;
-        anchor = point(e);
+        if (e.button !== 0 || !e.isPrimary || drag) return;
+        const handle = e.target.closest("[data-crop-handle]")?.dataset.cropHandle;
+        const mode = handle ? "resize" : e.target === box && !box.classList.contains("full")
+          ? "move" : "draw";
+        drag = { id: e.pointerId, mode, handle, anchor: point(e, mode === "draw"), start: rect };
         stage.setPointerCapture(e.pointerId);
+        e.preventDefault();
       };
-      stage.onpointermove = (e) => {
-        if (!anchor || !e.isPrimary) return;
-        const p = point(e);
-        if (Math.abs(p.x - anchor.x) < 16 || Math.abs(p.y - anchor.y) < 16) return;
-        setRect(Math.min(p.x, anchor.x), Math.min(p.y, anchor.y),
-          Math.abs(p.x - anchor.x), Math.abs(p.y - anchor.y));
+      function updateDrag(e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        const { mode, handle, anchor, start } = drag;
+        const p = point(e, mode === "draw");
+        const dx = Math.round(p.x - anchor.x), dy = Math.round(p.y - anchor.y);
+        if (mode === "move") {
+          setRect(clamp(start.x + dx, 0, width - start.w),
+            clamp(start.y + dy, 0, height - start.h), start.w, start.h);
+        } else if (mode === "resize") {
+          let left = start.x, top = start.y,
+            right = start.x + start.w, bottom = start.y + start.h;
+          if (handle.includes("w")) left = clamp(left + dx, 0, right - 16);
+          if (handle.includes("e")) right = clamp(right + dx, left + 16, width);
+          if (handle.includes("n")) top = clamp(top + dy, 0, bottom - 16);
+          if (handle.includes("s")) bottom = clamp(bottom + dy, top + 16, height);
+          setRect(left, top, right - left, bottom - top);
+        } else {
+          if (Math.abs(dx) < 16 || Math.abs(dy) < 16) return;
+          setRect(Math.min(p.x, anchor.x), Math.min(p.y, anchor.y),
+            Math.abs(p.x - anchor.x), Math.abs(p.y - anchor.y));
+        }
+      }
+      stage.onpointermove = updateDrag;
+      stage.onpointerup = (e) => {
+        if (drag?.id !== e.pointerId) return;
+        updateDrag(e);
+        drag = null;
       };
-      stage.onpointerup = stage.onpointercancel = () => { anchor = null; };
+      stage.onpointercancel = stage.onlostpointercapture = (e) => {
+        if (drag?.id === e.pointerId) drag = null;
+      };
       tracks.forEach((track) => track.addEventListener("ended", ended));
       input.addEventListener("resize", resized);
       dialog.showModal();

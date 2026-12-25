@@ -81,6 +81,58 @@ def record(page, folder, mode):
     print("OK WebM + WAV", mode, flush=True)
 
 
+def crop_rect(page):
+    return [int(page.locator("#crop" + name).input_value()) for name in ("X", "Y", "W", "H")]
+
+
+def set_crop_rect(page, x, y, w, h):
+    page.click("#cropReset")
+    for name, value in zip(("X", "Y", "W", "H"), (x, y, w, h)):
+        field = page.locator("#crop" + name)
+        field.fill(str(value))
+        field.press("Tab")
+
+
+def drag_crop(page, selector, dx, dy):
+    grip = page.locator(selector)
+    grip.scroll_into_view_if_needed()
+    bounds = grip.bounding_box()
+    stage = page.locator("#cropStage").bounding_box()
+    x = bounds["x"] + bounds["width"] / 2
+    y = bounds["y"] + bounds["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + dx * stage["width"] / 300,
+                    y + dy * stage["height"] / 150, steps=6)
+    page.mouse.up()
+
+
+def check_crop_handles(page):
+    expect(page.locator("[data-crop-handle]")).to_have_count(8)
+    for direction in ("nw", "n", "ne", "e", "se", "s", "sw", "w"):
+        set_crop_rect(page, 80, 30, 120, 80)
+        dx = 8 if "e" in direction else -8 if "w" in direction else 5
+        dy = 7 if "s" in direction else -7 if "n" in direction else 4
+        drag_crop(page, f'[data-crop-handle="{direction}"]', dx, dy)
+        expected = [80 + (dx if "w" in direction else 0),
+                    30 + (dy if "n" in direction else 0),
+                    120 + (dx if "e" in direction else -dx if "w" in direction else 0),
+                    80 + (dy if "s" in direction else -dy if "n" in direction else 0)]
+        result = crop_rect(page)
+        assert all(abs(a - b) <= 1 for a, b in zip(result, expected)), (direction, expected, result)
+    set_crop_rect(page, 80, 30, 120, 80)
+    drag_crop(page, "#cropBox", 20, 10)
+    assert all(abs(a - b) <= 1 for a, b in zip(crop_rect(page), (100, 40, 120, 80)))
+    # Moving against image boundaries does not shrink the selection.
+    drag_crop(page, "#cropBox", -150, -75)
+    assert crop_rect(page) == [0, 0, 120, 80], crop_rect(page)
+    # Pulling the left edge through the right edge clamps to the minimum width.
+    set_crop_rect(page, 80, 30, 120, 80)
+    drag_crop(page, '[data-crop-handle="w"]', 140, 0)
+    assert crop_rect(page) == [184, 30, 16, 80], crop_rect(page)
+    print("OK všech osm úchytů, posun výřezu, hranice a minimální rozměr", flush=True)
+
+
 def crop_record(page, folder, filename="crop.webm"):
     page.locator("#formats label").nth(1).click()
     if not page.locator("#limit").is_visible():
@@ -102,6 +154,7 @@ def crop_record(page, folder, filename="crop.webm"):
     page.mouse.move(stage["x"] + stage["width"] * .9, stage["y"] + stage["height"] * .7, steps=6)
     page.mouse.up()
     assert 85 <= int(page.locator("#cropW").input_value()) <= 95
+    check_crop_handles(page)
     page.click("#cropReset")
     page.fill("#cropX", "160")
     page.locator("#cropX").press("Tab")
