@@ -82,6 +82,16 @@ def run(browser, url, folder):
     page = ctx.new_page()
     page.goto(url)
     expect(page.locator("h1")).to_have_text("Záznamník")
+    expect(page.locator("header a")).to_have_attribute("href", "./jak-to-funguje/")
+    logo = page.get_by_role("button", name="Záznamník", exact=True)
+    logo.click()
+    expect(page.locator(".logo-layer")).to_be_visible()
+    expect(page.locator(".logo-layer")).to_have_count(0)
+    page.emulate_media(reduced_motion="reduce")
+    logo.press("Enter")
+    expect(page.locator(".logo-layer")).to_have_text("Maník")
+    expect(page.locator(".logo-layer")).to_have_count(0)
+    expect(logo).to_have_text("Záznamník")
     page.evaluate("async () => { await navigator.serviceWorker.ready }")
     expect(page.locator("#result textarea")).to_have_count(0)
     for mode in ("audio", "compact", "video"):
@@ -122,6 +132,10 @@ def run(browser, url, folder):
     expect(page.locator("#offline")).to_be_hidden()
     record(page, folder, "audio")
     assert not errors, errors
+    for selector in ("#header-help", "#help"):
+        expect(page.locator(selector)).to_have_attribute(
+            "href", "https://zaznamnik.manena.info/jak-to-funguje/"
+        )
     print("OK PWA a samostatný soubor offline")
 
 

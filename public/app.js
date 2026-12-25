@@ -570,6 +570,61 @@ if (!offline) {
     .catch(() => ($("offline").hidden = true));
 } else {
   $("offline").hidden = true;
-  $("help").href = "https://zaznamnik.manena.info/jak-to-funguje/";
+  $("header-help").href = $("help").href = "https://zaznamnik.manena.info/jak-to-funguje/";
 }
 init();
+
+// Keep the heading's original width while the letters change places.
+const logo = $("logo");
+logo.onclick = async () => {
+  if (logo.dataset.playing) return;
+  logo.dataset.playing = "true";
+  const word = $("word");
+  const layer = document.createElement("span");
+  layer.className = "logo-layer";
+  word.append(layer);
+  word.classList.add("revealing");
+  try {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !layer.animate) {
+      layer.textContent = "Maník";
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      return;
+    }
+    const letters = Array.from("Záznamník", char => {
+      const span = document.createElement("span");
+      span.textContent = char;
+      layer.append(span);
+      return span;
+    });
+    const origin = letters.map(el => el.getBoundingClientRect().left);
+    const order = [5, 4, 6, 7, 8];
+    letters[5].textContent = "M";
+    layer.replaceChildren(...order.map(index => letters[index]));
+    const targets = letters.map(el => el.getBoundingClientRect().left);
+    layer.replaceChildren(...letters);
+    const animations = letters.map((el, i) => {
+      const left = el.getBoundingClientRect().left;
+      const at = (x, y = 0) => 'translate(' + (x - left) + 'px,' + y + 'em)';
+      const home = { transform: at(origin[i]), opacity: 1 };
+      const timing = { duration: 2300, fill: "both" };
+      if (!order.includes(i)) {
+        const gone = { transform: at(origin[i], -.18), opacity: 0 };
+        return el.animate([home, {...gone, offset: .1}, {...gone, offset: .9}, home], timing);
+      }
+      const away = { transform: at(targets[i]) };
+      const arc = { transform: at((origin[i] + targets[i]) / 2,
+        i === 5 ? -.4 : i === 4 ? .35 : 0), easing: "ease-out" };
+      return el.animate([
+        home, {...home, offset: .07, easing: "ease-in"},
+        {...arc, offset: .18}, {...away, offset: .29},
+        {...away, offset: .71, easing: "ease-in"},
+        {...arc, offset: .82}, {...home, offset: .93}, home
+      ], timing);
+    });
+    await Promise.all(animations.map(animation => animation.finished));
+  } finally {
+    layer.remove();
+    word.classList.remove("revealing");
+    delete logo.dataset.playing;
+  }
+};

@@ -43,6 +43,29 @@
         gap: 12px;
         flex-wrap: wrap;
       }
+      .intro-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+      }
+      #header-help {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
+        font-weight: 700;
+        color: inherit;
+        text-decoration: none;
+      }
+      #header-help span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+      #header-help [aria-hidden] {
+        background: #ffda38;
+        border-radius: 50%;
+        width: 24px;
+        line-height: 24px;
+        text-align: center;
+      }
       h1 {
         font-size: clamp(30px, 5vw, 46px);
         letter-spacing: -0.055em;
@@ -51,7 +74,31 @@
         gap: 12px;
         margin: 0;
       }
-      i {
+      #logo {
+        display: inline-flex;
+        gap: 12px;
+        align-items: center;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        width: auto;
+        background: transparent;
+        letter-spacing: inherit;
+        box-shadow: none;
+      }
+      #logo:focus-visible { outline: 3px solid #2862bb; outline-offset: 4px; }
+      #word { position: relative; }
+      #word.revealing { visibility: hidden; }
+      .logo-layer {
+        visibility: visible;
+        display: flex;
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+      .logo-layer span { flex: none; }
+      #logo i {
         border: 10px solid #ffda38;
         border-radius: 50%;
         background: #151618;
@@ -362,8 +409,13 @@
   <body>
     <main>
       <header>
-        <h1><i></i>Záznamník</h1>
-        <small>Bez registrace · Zdarma</small>
+        <h1><button id="logo" type="button" aria-label="Záznamník"><i aria-hidden="true"></i><span id="word" aria-hidden="true">Záznamník</span></button></h1>
+        <div class="intro-links">
+          <small>Bez registrace · Zdarma</small>
+          <a id="header-help" href="./jak-to-funguje/" target="_blank" rel="noopener">
+            <span aria-hidden="true">?</span><span>Jak to funguje?</span>
+          </a>
+        </div>
       </header>
       <p>
         Nahrávejte zvuk i video z webových stránek přímo v prohlížeči. Nahrávky
@@ -512,7 +564,7 @@
         </ol>
         <small>Během záznamu nezavírejte stránku a neuspávejte počítač.</small>
         <details>
-          <summary>Tip pro delší nahrávání</summary>
+          <summary>Tipy</summary>
           <p>
             Po spuštění přehrávání se vraťte na kartu Záznamníku a zkontrolujte,
             že ukazatel zvuku reaguje. Pokud web na pozadí přehrávání pozastaví,
