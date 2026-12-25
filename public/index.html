@@ -462,8 +462,12 @@
               přehrávání</label
             >
             <label
-              ><input type="checkbox" id="awake" checked /> Udržet obrazovku
-              zapnutou při zobrazení této stránky</label
+              ><input type="checkbox" id="awake" checked /> Zabránit automatickému zhasnutí obrazovky</label
+            >
+            <small
+              >Funguje jen tehdy, když je Záznamník viditelný. Při delším
+              nahrávání doporučuji dočasně vypnout automatické uspávání
+              počítače.</small
             >
             <label
               ><input type="checkbox" id="disk" checked /> Průběžně ukládat
@@ -509,6 +513,19 @@
           <li><span>Spusťte přehrávání.</span></li>
         </ol>
         <small>Během záznamu nezavírejte stránku a neuspávejte počítač.</small>
+        <details>
+          <summary>Tip pro delší nahrávání</summary>
+          <p>
+            Po spuštění přehrávání se vraťte na kartu Záznamníku a zkontrolujte,
+            že ukazatel zvuku reaguje. Pokud web na pozadí přehrávání pozastaví,
+            otevřete obě stránky v samostatných oknech vedle sebe.
+          </p>
+          <p>
+            Prohlížeč může žádost o udržení zapnuté obrazovky odmítnout nebo
+            později zrušit. Počítač se může i tak uspat. Pokud změníte nastavení
+            uspávání, po nahrávání ho vraťte zpět.
+          </p>
+        </details>
       </article>
       <article id="result" hidden>
         <h2 id="title"></h2>

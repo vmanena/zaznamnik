@@ -19,7 +19,8 @@ Aplikace nepoužívá mikrofon. Nahrávejte jen obsah, ke kterému máte oprávn
 - Po přerušení otevřete Záznamník na stejné adrese ve stejném profilu a vyberte pracovní kopii. Obnovuje se uložená část. Konec může chybět a neuzavřený soubor nemusí jít přehrát všude. Vymazání dat webu, anonymní režim či uvolnění úložiště prohlížečem mohou kopie odstranit.
 - Po běžném stažení zůstává pracovní kopie v prohlížeči. Po kontrole ji ručně smažte, zvlášť na sdíleném počítači. Volba **Uložit jako…** v podporovaném prohlížeči po dokončení zápisu a ověření velikosti pracovní kopii odstraní.
 - Bez pracovní kopie se celý záznam hromadí v paměti. Používejte pouze pro krátké testy.
-- Automatický začátek i konec se řídí hlasitostí. Ticho uvnitř přednášky může ukončit nahrávání. Zvuk začátku může být krátce oříznut. Na pozadí mohou časovače reagovat později. Ochrana před uspáním závisí na viditelnosti stránky, prohlížeči a systému.
+- Automatický začátek i konec se řídí hlasitostí. Ticho uvnitř přednášky může ukončit nahrávání. Zvuk začátku může být krátce oříznut. Na pozadí mohou časovače reagovat později.
+- Volba **Zabránit automatickému zhasnutí obrazovky** funguje pouze při viditelné stránce. Po spuštění přehrávání se vraťte k Záznamníku a zkontrolujte úroveň zvuku. Pokud se přehrávání zastaví, zobrazte obě okna vedle sebe. Při návratu na kartu aplikace znovu požádá o udržení zapnuté obrazovky. Systém může požadavek odmítnout. Při delším záznamu doporučuji dočasně vypnout automatické uspávání počítače a po skončení obnovit původní nastavení.
 
 ## Přepis a soukromí
 

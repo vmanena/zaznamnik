@@ -166,24 +166,43 @@ function worker(fn) {
   URL.revokeObjectURL(url);
   return w;
 }
+let wakeActive = false,
+  wakeVersion = 0;
+function releaseScreen() {
+  wakeVersion++;
+  const previous = lock;
+  lock = null;
+  previous?.release().catch(() => {});
+  put("wake", "");
+}
 async function wake() {
-  if (!busy || !$("awake").checked || document.hidden || lock) return;
+  if (!wakeActive || !$("awake").checked) return;
+  if (document.hidden) {
+    releaseScreen();
+    return;
+  }
+  if (lock && !lock.released) return;
+  const version = ++wakeVersion;
   try {
     const req = await navigator.wakeLock.request("screen");
-    if (!busy || lock) {
-      req.release();
+    if (version !== wakeVersion || !wakeActive || document.hidden) {
+      await req.release();
+      return;
+    }
+    if (req.released) {
+      put("wake", "Obrazovka může zhasnout");
       return;
     }
     lock = req;
-    put("wake", "Obrazovka aktivní");
+    put("wake", "Udržování obrazovky zapnuto");
     req.onrelease = () => {
       if (lock === req) {
         lock = null;
-        put("wake", "Bez ochrany před uspáním");
+        put("wake", "Obrazovka může zhasnout");
       }
     };
   } catch {
-    put("wake", "Bez ochrany před uspáním");
+    if (version === wakeVersion) put("wake", "Obrazovka může zhasnout");
   }
 }
 document.onvisibilitychange = wake;
@@ -238,9 +257,8 @@ $("start").onclick = async () => {
     clearInterval(timer);
     stream?.getTracks().forEach((t) => t.stop());
     ctx?.close();
-    lock?.release();
-    lock = null;
-    put("wake", "");
+    wakeActive = false;
+    releaseScreen();
   }
   function stop(why) {
     if (ending) return;
@@ -355,6 +373,7 @@ $("start").onclick = async () => {
     }
     if (a.readyState === "ended" || v.readyState === "ended")
       throw Error("Sdílení již skončilo.");
+    wakeActive = true;
     wake();
     $("result").hidden = true;
     $("stop").hidden = false;
