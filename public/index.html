@@ -247,6 +247,55 @@
         width: 100%;
         max-height: 340px;
       }
+      #cropDialog {
+        width: min(94vw, 940px);
+        max-height: 92vh;
+        overflow: auto;
+        padding: clamp(14px, 3vw, 24px);
+        border: 1px solid #dddeda;
+        border-radius: 18px;
+        color: inherit;
+        box-shadow: 0 12px 40px #0005;
+      }
+      #cropDialog::backdrop { background: #151618b3; }
+      #cropStage {
+        position: relative;
+        overflow: hidden;
+        background: #18191c;
+        border-radius: 8px;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      #cropStage video {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        pointer-events: none;
+      }
+      #cropBox {
+        position: absolute;
+        border: 2px solid #ffda38;
+        box-shadow: 0 0 0 150vmax #0008;
+        pointer-events: none;
+      }
+      #cropFields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 8px;
+      }
+      #cropFields label { min-width: 0; font-size: 14px; margin: 8px 0; }
+      #cropFields input { padding: 8px; }
+      #cropConfirm { background: #ffda38; border-color: #ffda38; }
+      .crop-source {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+      }
       h2 {
         font-size: 21px;
         margin: 0 0 8px;
@@ -501,6 +550,12 @@
           </label>
           <details>
             <summary>Časovač a pokročilé nastavení</summary>
+            <div id="cropChoice" hidden>
+              <label><input id="crop" type="checkbox" aria-describedby="cropHelp" />
+                Nahrávat pouze vybranou oblast</label>
+              <small id="cropHelp">Po výběru karty vyznačíte výřez. Zvuk se nahrává celý.
+                Při ořezu nechte Záznamník viditelný a neměňte velikost ani rozložení sdílené karty.</small>
+            </div>
             <div class="row">
               <label
                 >Limit v minutách (0 = bez limitu)<input
@@ -578,7 +633,7 @@
           <li><span>V Chromu nebo Edge na počítači si v nové kartě nebo okně otevřete stránku, kterou chcete nahrávat.</span></li>
           <li><span>Vraťte se do Záznamníku a klikněte na <b>Vybrat kartu a nahrávat</b>.</span></li>
           <li><span>Vyberte kartu s videem nebo zvukem, zapněte <b>Sdílet zvuk karty</b> a potvrďte sdílení.</span></li>
-          <li><span>Na vybrané kartě spusťte přehrávání.</span></li>
+          <li><span>Pokud máte zapnutý ořez, nejprve potvrďte výřez. Na vybrané kartě spusťte přehrávání.</span></li>
         </ol>
         <small>Během záznamu nezavírejte stránku a neuspávejte počítač.</small>
         <details>
@@ -604,6 +659,23 @@
           </p>
         </details>
       </article>
+      <dialog id="cropDialog" aria-labelledby="cropTitle">
+        <h2 id="cropTitle">Vyberte oblast obrazu</h2>
+        <p>Tažením vyznačte obdélník. Rozměry můžete upravit i v pixelech.</p>
+        <div id="cropStage"><div id="cropBox" aria-hidden="true"></div></div>
+        <div id="cropFields">
+          <label>Vlevo (px)<input id="cropX" type="number" min="0" step="1" /></label>
+          <label>Nahoře (px)<input id="cropY" type="number" min="0" step="1" /></label>
+          <label>Šířka (px)<input id="cropW" type="number" min="16" step="1" /></label>
+          <label>Výška (px)<input id="cropH" type="number" min="16" step="1" /></label>
+        </div>
+        <small>Po spuštění přehrávání se vraťte na Záznamník. Pokud se zdrojové rozlišení změní, nahrávání se ukončí.</small>
+        <div class="row">
+          <button type="button" id="cropReset">Celý obraz</button>
+          <button type="button" id="cropCancel">Zrušit</button>
+          <button type="button" id="cropConfirm">Potvrdit a nahrávat</button>
+        </div>
+      </dialog>
       <article id="result" hidden>
         <h2 id="title"></h2>
         <video controls id="preview"></video>

@@ -54,6 +54,7 @@ function audioRate(video) {
 function estimate() {
   const video = document.querySelector("input[name=mode]:checked").value === "video";
   $("compactChoice").hidden = video;
+  $("cropChoice").hidden = !video;
   const min = +$("limit").value || 60;
   const n = (audioRate(video) + (video ? 1800000 : 0)) * min * 60 / 8;
   const box = $("estimate");
@@ -222,6 +223,172 @@ function toggle(on) {
   $("recovery").inert = on;
   $("result").inert = on;
 }
+// The source tab is never recorded directly when cropping is enabled.
+async function croppedStream(source, onProblem) {
+  const [original] = source.getVideoTracks();
+  const audio = source.getAudioTracks();
+  const dialog = $("cropDialog"), stage = $("cropStage"), box = $("cropBox");
+  const fields = ["cropX", "cropY", "cropW", "cropH"].map($);
+  const input = document.createElement("video");
+  input.muted = true;
+  input.playsInline = true;
+  input.tabIndex = -1;
+  input.setAttribute("aria-hidden", "true");
+  input.srcObject = new MediaStream([original]);
+  stage.prepend(input);
+  let canvasTrack, timer, frame, timeout, rect, width, height, anchor;
+  let disposed = false, fault = false, lastDraw = -Infinity;
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    clearTimeout(timeout);
+    clearInterval(timer);
+    if (frame !== undefined) input.cancelVideoFrameCallback?.(frame);
+    canvasTrack?.stop();
+    input.onresize = null;
+    input.pause();
+    input.srcObject = null;
+    input.remove();
+  }
+  function sameSize() {
+    return input.videoWidth === width && input.videoHeight === height;
+  }
+  function setRect(x, y, w, h) {
+    x = Math.max(0, Math.min(width - 16, Math.round(x)));
+    y = Math.max(0, Math.min(height - 16, Math.round(y)));
+    w = Math.max(16, Math.min(width - x, Math.round(w)));
+    h = Math.max(16, Math.min(height - y, Math.round(h)));
+    rect = { x, y, w, h };
+    [x, y, w, h].forEach((value, i) => { fields[i].value = value; });
+    fields[0].max = width - 16;
+    fields[1].max = height - 16;
+    fields[2].max = width - x;
+    fields[3].max = height - y;
+    Object.assign(box.style, {
+      left: x / width * 100 + "%",
+      top: y / height * 100 + "%",
+      width: w / width * 100 + "%",
+      height: h / height * 100 + "%",
+    });
+  }
+  function readFields() {
+    const values = fields.map((el) => el.valueAsNumber);
+    if (!values.every(Number.isFinite)) {
+      setRect(rect.x, rect.y, rect.w, rect.h);
+      return;
+    }
+    setRect(...values);
+  }
+  function point(e) {
+    const b = input.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(width, (e.clientX - b.left) / b.width * width)),
+      y: Math.max(0, Math.min(height, (e.clientY - b.top) / b.height * height)),
+    };
+  }
+  try {
+    await Promise.race([
+      input.play(),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(Error("Náhled obrazu není dostupný.")), 12000);
+      }),
+    ]);
+    clearTimeout(timeout);
+    width = input.videoWidth;
+    height = input.videoHeight;
+    if (width < 16 || height < 16 || original.readyState === "ended")
+      throw Error("Zdrojový obraz není dostupný.");
+    setRect(0, 0, width, height);
+    await new Promise((resolve, reject) => {
+      const tracks = source.getTracks();
+      function done(error) {
+        tracks.forEach((track) => track.removeEventListener("ended", ended));
+        input.removeEventListener("resize", resized);
+        dialog.oncancel = null;
+        stage.onpointerdown = stage.onpointermove = stage.onpointerup =
+          stage.onpointercancel = null;
+        fields.forEach((el) => { el.onchange = null; });
+        $("cropReset").onclick = $("cropConfirm").onclick = $("cropCancel").onclick = null;
+        dialog.close();
+        error ? reject(error) : resolve();
+      }
+      function ended() { done(Error("Sdílení skončilo před zahájením záznamu.")); }
+      function resized() {
+        if (!sameSize()) done(Error("Rozlišení zdroje se změnilo. Vyberte oblast znovu."));
+      }
+      function cancel() { done(new DOMException("Výběr oblasti byl zrušen.", "AbortError")); }
+      dialog.oncancel = (e) => { e.preventDefault(); cancel(); };
+      $("cropCancel").onclick = cancel;
+      $("cropReset").onclick = () => setRect(0, 0, width, height);
+      $("cropConfirm").onclick = () => {
+        readFields();
+        if (!sameSize()) resized();
+        else done();
+      };
+      fields.forEach((el) => { el.onchange = readFields; });
+      stage.onpointerdown = (e) => {
+        if (e.button !== 0 || !e.isPrimary) return;
+        anchor = point(e);
+        stage.setPointerCapture(e.pointerId);
+      };
+      stage.onpointermove = (e) => {
+        if (!anchor || !e.isPrimary) return;
+        const p = point(e);
+        if (Math.abs(p.x - anchor.x) < 16 || Math.abs(p.y - anchor.y) < 16) return;
+        setRect(Math.min(p.x, anchor.x), Math.min(p.y, anchor.y),
+          Math.abs(p.x - anchor.x), Math.abs(p.y - anchor.y));
+      };
+      stage.onpointerup = stage.onpointercancel = () => { anchor = null; };
+      tracks.forEach((track) => track.addEventListener("ended", ended));
+      input.addEventListener("resize", resized);
+      dialog.showModal();
+      if (tracks.some((track) => track.readyState === "ended")) ended();
+    });
+    input.className = "crop-source";
+    document.body.append(input);
+    const canvas = document.createElement("canvas");
+    canvas.width = rect.w;
+    canvas.height = rect.h;
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context || !canvas.captureStream) throw Error("Prohlížeč nepodporuje ořez.");
+    function draw() {
+      if (disposed || fault) return;
+      if (!sameSize()) {
+        fault = true;
+        onProblem("Rozlišení zdroje se změnilo. Záznam byl ukončen.");
+        return;
+      }
+      if (input.readyState < 2 || performance.now() - lastDraw < 30) return;
+      try {
+        lastDraw = performance.now();
+        context.drawImage(input, rect.x, rect.y, rect.w, rect.h, 0, 0, rect.w, rect.h);
+      } catch {
+        fault = true;
+        onProblem("Ořez obrazu se nezdařil. Záznam byl ukončen.");
+      }
+    }
+    draw();
+    if (fault) throw Error("Zdrojový obraz se změnil.");
+    const cropped = canvas.captureStream(30);
+    [canvasTrack] = cropped.getVideoTracks();
+    if (!canvasTrack) throw Error("Oříznutý obraz není dostupný.");
+    audio.forEach((track) => cropped.addTrack(track));
+    // Video frame callbacks follow the source; a timer also redraws static frames
+    // and detects changes when rendering callbacks are delayed.
+    function next() {
+      draw();
+      if (!disposed && !fault) frame = input.requestVideoFrameCallback(next);
+    }
+    if (input.requestVideoFrameCallback) frame = input.requestVideoFrameCallback(next);
+    input.onresize = draw;
+    timer = setInterval(draw, 33);
+    return { stream: cropped, dispose };
+  } catch (e) {
+    dispose();
+    throw e;
+  }
+}
+
 $("start").onclick = async () => {
   if (busy || working || !$("limit").reportValidity()) return;
   const video =
@@ -239,6 +406,8 @@ $("start").onclick = async () => {
   const memory = [],
     disk = $("disk").checked;
   let stream,
+    crop,
+    cropProblem = "",
     ctx,
     rec,
     w,
@@ -258,6 +427,7 @@ $("start").onclick = async () => {
     $("status").classList.remove("live");
     $("level").value = 0;
     clearInterval(timer);
+    crop?.dispose();
     stream?.getTracks().forEach((t) => t.stop());
     ctx?.close();
     wakeActive = false;
@@ -341,7 +511,15 @@ $("start").onclick = async () => {
       meter = ctx.createAnalyser(),
       buf = new Float32Array(2048);
     ctx.createMediaStreamSource(audio).connect(meter);
-    rec = new MediaRecorder(video ? stream : audio, {
+    if (video && $("crop").checked) {
+      put("status", "Vyberte oblast obrazu");
+      crop = await croppedStream(stream, (problem) => {
+        cropProblem = problem;
+        if (timer) stop(problem);
+      });
+    }
+    if (cropProblem) throw Error(cropProblem);
+    rec = new MediaRecorder(video ? (crop?.stream || stream) : audio, {
       mimeType: video ? "video/webm;codecs=vp8,opus" : "audio/webm;codecs=opus",
       audioBitsPerSecond: audioRate(video),
       videoBitsPerSecond: 1800000,
@@ -374,6 +552,7 @@ $("start").onclick = async () => {
         w.postMessage({ handle });
       });
     }
+    if (cropProblem) throw Error(cropProblem);
     if (a.readyState === "ended" || v.readyState === "ended")
       throw Error("Sdílení již skončilo.");
     wakeActive = true;
@@ -414,7 +593,7 @@ $("start").onclick = async () => {
         rec.start(5000);
         start = last = now;
         $("status").classList.add("live");
-        put("status", "Nahrávám " + (video ? "obraz a zvuk" : "zvuk"));
+        put("status", "Nahrávám " + (crop ? "vybranou oblast a zvuk" : video ? "obraz a zvuk" : "zvuk"));
       }
       const dt = now - start,
         quiet = now - last;
@@ -438,12 +617,19 @@ $("start").onclick = async () => {
   } catch (e) {
     release();
     w?.terminate();
+    if (handle) {
+      try {
+        if (!(await handle.getFile()).size) await dir.removeEntry(name);
+      } catch {}
+    }
     toggle(false);
     put(
       "status",
       e.name === "NotAllowedError"
         ? "Sdílení bylo zrušeno nebo zamítnuto."
-        : e.message,
+        : e.name === "AbortError"
+          ? "Výběr oblasti byl zrušen."
+          : e.message,
     );
   }
 };
