@@ -226,8 +226,8 @@
           <h2>První nahrávka ve čtyřech krocích</h2>
           <ol>
             <li>V Chromu nebo Edge na počítači si v nové kartě nebo okně otevřete stránku, kterou chcete nahrávat. Pokud se přehrávání spustí samo, pozastavte ho.</li>
-            <li>Vraťte se do Záznamníku. Zvolte <b>Pouze zvuk</b> nebo <b>Obraz a zvuk</b> a klikněte na <b>Vybrat kartu a nahrávat</b>.</li>
-            <li>Vyberte kartu s videem nebo zvukem, zapněte <b>Sdílet zvuk karty</b> a potvrďte sdílení.</li>
+            <li>Vraťte se do Záznamníku. Zvolte <b>Pouze zvuk</b> nebo <b>Obraz a zvuk</b>. Pokud chcete nahrávat jen část obrazu, <a href="#vyrez">zapněte ořez</a>. Klikněte na <b>Vybrat kartu a nahrávat</b>.</li>
+            <li>Vyberte kartu s videem nebo zvukem, zapněte <b>Sdílet zvuk karty</b> a potvrďte sdílení. Při zapnutém ořezu se vraťte do Záznamníku a potvrďte vybranou oblast.</li>
             <li>Na vybrané kartě spusťte přehrávání. V Záznamníku zkontrolujte, zda se hýbe ukazatel zvuku. Až budete hotovi, klikněte na <b>Zastavit a uložit</b>.</li>
           </ol>
           <p><b>Tip na první pokus</b> · V pokročilém nastavení zadejte limit 0,5 minuty. Po půl minutě si záznam přehrajte a zkontrolujte zvuk. Před delším nahráváním vraťte limit na 0.</p>
@@ -240,9 +240,15 @@
             <p>Funkce <code>getDisplayMedia()</code> otevře výběr karty. Web Audio API měří úroveň zvuku a MediaRecorder průběžně vytváří jeden soubor WebM. Nahrávání běží v reálném čase. Hodinová přednáška při běžné rychlosti zabere hodinu.</p>
           </details>
         </section>
-        <section>
-          <h2>Můžu nahrávat jen část obrazu?</h2>
-          <p>Ano. V režimu <b>Obraz a zvuk</b> otevřete <b>Časovač a pokročilé nastavení</b> a zapněte <b>Nahrávat pouze vybranou oblast</b>. Po výběru karty se zvukem vyznačte obdélník v náhledu. Žlutými úchyty změníte rozměry, tažením uvnitř výřez posunete. Výběr potvrďte. Zvuk celé sdílené karty zůstane zachován.</p>
+        <section id="vyrez">
+          <h2>Můžu nahrávat jen část obrazu karty?</h2>
+          <p>Ano. V režimu <b>Obraz a zvuk</b> otevřete <b>Časovač a pokročilé nastavení</b> a zapněte <b>Nahrávat pouze vybranou oblast</b>. Po výběru karty se zvukem se v Záznamníku zobrazí náhled obrazu.</p>
+          <ol>
+            <li>Tažením vyznačte oblast, kterou chcete nahrávat, například jen samotný přehrávač videa.</li>
+            <li>Osm žlutých úchytů v rozích a na hranách slouží ke změně rozměrů. Tažením uvnitř výřez posunete. Polohu, šířku a výšku můžete zadat také v pixelech. Tlačítkem <b>Celý obraz</b> výřez resetujete.</li>
+            <li>Klikněte na <b>Potvrdit a nahrávat</b> a spusťte přehrávání na vybrané kartě.</li>
+          </ol>
+          <p>Uloží se pouze vybraná část obrazu webové karty, zvuk celé sdílené karty zůstane zachován.</p>
           <p>Při ořezu nechte Záznamník viditelný, nejlépe v samostatném okně vedle zdroje. Neměňte rozložení obsahu ani rozlišení sdílené karty; při změně rozlišení se záznam ukončí a uloží. Ořez vyžaduje více výkonu, proto nejprve vyzkoušejte krátký záznam.</p>
         </section>
         <section>
