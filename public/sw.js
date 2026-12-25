@@ -1,4 +1,4 @@
-const key = "zaznamnik-v19";
+const key = "zaznamnik-v20";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -11,6 +11,7 @@ self.oninstall = (e) =>
           "jak-to-funguje/zaznam.svg",
           "app.js",
           "icon.svg",
+          "wtfpl-badge.svg",
           "icon-192.png",
           "icon-512.png",
           "manifest.webmanifest",

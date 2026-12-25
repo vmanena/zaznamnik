@@ -550,10 +550,15 @@ task("wav", async ({ file }) => {
 if (!offline) {
   navigator.serviceWorker?.register("./sw.js").catch(() => {});
   Promise.all(
-    ["index.html", "app.js"].map(async (path) => (await fetch(path)).text()),
+    ["index.html", "app.js", "wtfpl-badge.svg"].map(async (path) => {
+      const response = await fetch(path);
+      if (!response.ok) throw Error(path);
+      return response.text();
+    }),
   )
-    .then(([html, js]) => {
+    .then(([html, js, badge]) => {
       const page = html
+        .replace('src="wtfpl-badge.svg"', () => 'src="data:image/svg+xml,' + encodeURIComponent(badge) + '"')
         .replace(/<link[^>]+>/g, "")
         .replace(/@font-face\s*\{[^}]*\}/g, "")
         .replace(

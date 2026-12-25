@@ -128,7 +128,11 @@ def run(browser, url, folder):
     page.goto(url + "jak-to-funguje/")
     expect(page.locator("h1")).to_have_text("Jak to funguje?")
     page.locator("img.diagram").evaluate("(image) => image.decode()")
+    page.locator("footer img").evaluate("(image) => image.decode()")
     page.goto(standalone.as_uri())
+    badge = page.locator("footer img")
+    assert badge.get_attribute("src").startswith("data:image/svg+xml,")
+    badge.evaluate("(image) => image.decode()")
     expect(page.locator("#offline")).to_be_hidden()
     record(page, folder, "audio")
     assert not errors, errors
