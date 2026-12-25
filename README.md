@@ -36,3 +36,9 @@ Pro lokální vývoj spusťte `python -m http.server 8000 --directory public` a 
 Web lze v podporovaných prohlížečích instalovat jako PWA. Odkaz v zápatí vytvoří samostatné HTML se systémovým písmem bez nutnosti instalace. Pro načtení modelu počítejte s připojením. Úložiště místního souboru se může lišit od webu.
 
 Písmo Inter je součástí webu včetně [licence SIL OFL](public/Inter-LICENSE.txt).
+
+## Kontrola nasazení
+
+V Cloudflare Pages otevřete **Deployments** a porovnejte krátký identifikátor produkčního commitu s posledním commitem na větvi `main`. Pokud se liší, ověřte přístup aplikace Cloudflare Workers & Pages k repozitáři `vmanena/zaznamnik` a automatické nasazování větve `main`.
+
+Po úspěšném nasazení otevřete [produkční adresu Pages](https://zaznamnik.pages.dev/) v novém soukromém okně. Zkontrolujte, že se zobrazí tlačítko **Vybrat kartu a nahrávat**. Pro běžné nahrávání s možností obnovy používejte standardní okno.
