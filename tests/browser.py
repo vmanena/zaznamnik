@@ -205,9 +205,8 @@ def crop_record(page, folder, filename="crop.webm"):
     if not page.locator("#limit").is_visible():
         page.locator("summary").first.click()
     page.check("#crop")
-    page.uncheck("#autoSnapshots")
     expect(page.locator("#cropHelp svg")).to_be_visible()
-    page.fill("#limit", "0")
+    page.fill("#limit", "0.03")
     page.click("#start")
     expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
     # Cancel before creating any recorder or OPFS working copy.
@@ -247,16 +246,7 @@ def crop_record(page, folder, filename="crop.webm"):
     assert crop_rect(page) == [240, 30, 150, 120], crop_rect(page)
     print("OK výběr zůstává otevřený při opakované změně rozlišení", flush=True)
     target = folder / filename
-    page.click("#cropConfirm")
-    expect(page.locator("#snapshot")).to_be_enabled(timeout=10000)
-    page.click("#snapshot")
-    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 1")
-    page.wait_for_timeout(1400)
-    download(page, "#stop", target)
-    pdf = target.with_suffix(".pdf")
-    download(page, "#snapshotPdf", pdf)
-    pixels = check_pdf(pdf, 1, 150, 120)[0]
-    assert pixels[2] > 5 * pixels[0], "Screenshot escaped selected crop"
+    download(page, "#cropConfirm", target)
     check_media(target, True)
     dimensions = subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -273,6 +263,39 @@ def crop_record(page, folder, filename="crop.webm"):
     expect(page.locator("#crop-source, .crop-source")).to_have_count(0)
     assert page.evaluate("testStream.getTracks().every(t => t.readyState === 'ended')")
     print("OK ořez obrazu + zvuk, výběr myší, zrušení a správné pixely", flush=True)
+
+
+def crop_snapshots(page, folder, offline=False):
+    page.locator("#formats label").nth(1).click()
+    if not page.locator("#limit").is_visible():
+        page.locator("summary").first.click()
+    page.check("#crop")
+    page.fill("#limit", "0")
+    page.uncheck("#autoSnapshots")
+    page.click("#start")
+    expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
+    set_crop_rect(page, 160, 20, 100, 80)
+    page.click("#cropConfirm")
+    expect(page.locator("#snapshot")).to_be_enabled(timeout=10000)
+    page.wait_for_timeout(700)
+    page.click("#snapshot")
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 1")
+    page.wait_for_timeout(1200)
+    target = folder / ("offline-crop-shots.webm" if offline else "crop-shots.webm")
+    download(page, "#stop", target)
+    check_media(target, True)
+    pdf = target.with_suffix(".pdf")
+    download(page, "#snapshotPdf", pdf)
+    pixels = check_pdf(pdf, 1, 100, 80)[0]
+    assert pixels[2] > 5 * pixels[0], ("Screenshot escaped selected crop", pixels)
+    video_pixels = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-i", str(target), "-frames:v", "1",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "-"
+    ])
+    assert len(video_pixels) == 100 * 80 * 3
+    assert sum(video_pixels[2::3]) > 5 * sum(video_pixels[0::3]), "Incorrect video region"
+    expect(page.locator(".crop-source, .snapshot-source")).to_have_count(0)
+    print("OK snímky v oříznuté oblasti a současný záznam videa", flush=True)
 
 
 def crop_resize(page, folder):
@@ -315,9 +338,10 @@ def run(browser, url, folder):
     for mode in ("audio", "compact", "video"):
         record(page, folder, mode)
     assert (folder / "compact.webm").stat().st_size < (folder / "audio.webm").stat().st_size
-    snapshot_record(page, folder)
     crop_record(page, folder)
     crop_resize(page, folder)
+    snapshot_record(page, folder)
+    crop_snapshots(page, folder)
     standalone = folder / "offline.html"
     download(page, "#offline", standalone)
 
@@ -356,8 +380,9 @@ def run(browser, url, folder):
     badge.evaluate("(image) => image.decode()")
     expect(page.locator("#offline")).to_be_hidden()
     record(page, folder, "audio")
-    snapshot_record(page, folder, offline=True)
     crop_record(page, folder, "offline-crop.webm")
+    snapshot_record(page, folder, offline=True)
+    crop_snapshots(page, folder, offline=True)
     assert not errors, errors
     for selector in ("#header-help", "#help"):
         expect(page.locator(selector)).to_have_attribute(
