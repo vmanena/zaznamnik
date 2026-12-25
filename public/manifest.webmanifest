@@ -1,0 +1,26 @@
+{
+  "name": "Záznamník",
+  "short_name": "Záznamník",
+  "lang": "cs",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f6f2",
+  "theme_color": "#ffda38",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

@@ -1,0 +1,581 @@
+"use strict";
+const $ = (id) => document.getElementById(id),
+  put = (id, t) => ($(id).textContent = t);
+const fmt = (n) =>
+  n >= 1e9 ? (n / 1e9).toFixed(2) + " GB" : (n / 1e6).toFixed(2) + " MB";
+function time(ms) {
+  let n = Math.floor(Math.max(0, ms) / 1000);
+  return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
+    .map((s) => String(s).padStart(2, "0"))
+    .join(":");
+}
+let dir,
+  busy = false,
+  current,
+  free,
+  lock,
+  working = false;
+const offline = location.protocol === "file:";
+async function init() {
+  try {
+    dir = await (
+      await navigator.storage.getDirectory()
+    ).getDirectoryHandle("zaznamnik", { create: true });
+    await list();
+  } catch {
+    dir = null;
+    $("disk").checked = false;
+    $("disk").disabled = true;
+  }
+  $("mute").disabled =
+    !navigator.mediaDevices?.getSupportedConstraints?.()
+      .suppressLocalAudioPlayback;
+  $("save").hidden = !window.showSaveFilePicker;
+  await quota();
+}
+async function quota() {
+  try {
+    const q = await navigator.storage.estimate();
+    free = q.quota - q.usage;
+  } catch {}
+  estimate();
+}
+function estimate() {
+  const min = +$("limit").value || 60,
+    n = (($("mode").value === "video" ? 1896000 : 96000) * min * 60) / 8;
+  put(
+    "estimate",
+    "Odhad za " +
+      min +
+      " min ≈ " +
+      fmt(n) +
+      ($("disk").checked
+        ? isFinite(free)
+          ? " · Volná kvóta ≈ " +
+            fmt(free) +
+            (free < n ? " · Pozor, kvóta nemusí stačit." : "")
+          : ""
+        : " · Pouze v paměti, bez zálohy"),
+  );
+}
+$("options").oninput = estimate;
+async function list() {
+  if (!dir) return;
+  const files = [];
+  for await (const [key, h] of dir.entries()) {
+    if (h.kind !== "file" || !key.endsWith(".webm")) continue;
+    try {
+      files.push(await h.getFile());
+    } catch {}
+  }
+  $("archives").replaceChildren();
+  $("recovery").hidden = !files.length;
+  for (const file of files.sort((a, b) => b.lastModified - a.lastModified)) {
+    const el = document.createElement("div");
+    el.textContent = file.name + " · " + fmt(file.size);
+    function action(title, f) {
+      const b = document.createElement("button");
+      b.textContent = title;
+      b.onclick = async () => {
+        if (busy || working) return;
+        try {
+          await f();
+        } catch {
+          put("status", "Kopie je používána nebo již není dostupná.");
+        }
+      };
+      el.append(b);
+    }
+    if (file.size)
+      action("Otevřít záznam", async () => {
+        show(file, file.name, file.name);
+        $("result").scrollIntoView();
+      });
+    action("Smazat pracovní kopii", async () => {
+      if (confirm("Trvale smazat pracovní kopii " + file.name + "?")) {
+        await dir.removeEntry(file.name);
+        if (current?.key === file.name) {
+          $("preview").pause();
+          URL.revokeObjectURL(current.url);
+          current = null;
+          $("result").hidden = true;
+        }
+        await list();
+        await quota();
+      }
+    });
+    $("archives").append(el);
+  }
+}
+function writer() {
+  let h,
+    n = 0,
+    queue = Promise.resolve();
+  self.onmessage = ({ data }) => {
+    queue = queue
+      .then(async () => {
+        if (data.handle) {
+          h = await data.handle.createSyncAccessHandle();
+          postMessage("ready");
+        } else if (data === "close") {
+          h.flush();
+          h.close();
+          postMessage("done");
+        } else {
+          const bytes = new Uint8Array(await data.arrayBuffer());
+          let off = 0;
+          while (off < bytes.length) {
+            const k = h.write(bytes.subarray(off), { at: n });
+            if (!k) throw Error("Zápis selhal");
+            off += k;
+            n += k;
+          }
+          h.flush();
+          postMessage(n);
+        }
+      })
+      .catch(() => {
+        try {
+          h.close();
+        } catch {}
+        postMessage("error");
+        self.close();
+      });
+  };
+}
+function worker(fn) {
+  const url = URL.createObjectURL(
+    new Blob(["(" + fn.toString() + ")()"], { type: "text/javascript" }),
+  );
+  const w = new Worker(url);
+  URL.revokeObjectURL(url);
+  return w;
+}
+async function wake() {
+  if (!busy || !$("awake").checked || document.hidden || lock) return;
+  try {
+    const req = await navigator.wakeLock.request("screen");
+    if (!busy || lock) {
+      req.release();
+      return;
+    }
+    lock = req;
+    put("wake", "Obrazovka aktivní");
+    req.onrelease = () => {
+      if (lock === req) {
+        lock = null;
+        put("wake", "Bez ochrany před uspáním");
+      }
+    };
+  } catch {
+    put("wake", "Bez ochrany před uspáním");
+  }
+}
+document.onvisibilitychange = wake;
+window.onbeforeunload = (e) => {
+  if (busy || working) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+};
+function toggle(on) {
+  busy = on;
+  $("options").disabled = $("start").disabled = on;
+  $("stop").hidden = !on;
+  $("recovery").inert = on;
+  $("result").inert = on;
+}
+$("start").onclick = async () => {
+  if (busy || working || !$("limit").reportValidity()) return;
+  const video = $("mode").value === "video",
+    ms = Number($("limit").value) * 60000,
+    sil = +$("silence").value * 1000;
+  const name =
+    ($("name")
+      .value.trim()
+      .replace(/[\\/:*?"<>|]/g, "-") || "Záznam") +
+    "-" +
+    Date.now() +
+    (video ? "-video" : "-audio") +
+    ".webm";
+  const memory = [],
+    disk = $("disk").checked;
+  let stream,
+    ctx,
+    rec,
+    w,
+    handle,
+    timer,
+    start,
+    last,
+    heard = false,
+    total = 0,
+    saved = 0,
+    failed = "",
+    ending = false,
+    reason = "",
+    closed,
+    finish;
+  function release() {
+    $("level").value = 0;
+    clearInterval(timer);
+    stream?.getTracks().forEach((t) => t.stop());
+    ctx?.close();
+    lock?.release();
+    lock = null;
+    put("wake", "");
+  }
+  function stop(why) {
+    if (ending) return;
+    ending = true;
+    reason = why;
+    $("stop").disabled = true;
+    if (rec?.state === "recording") rec.stop();
+    else if (!start) finishRecord();
+  }
+  async function finishRecord() {
+    ending = true;
+    release();
+    put("status", "Dokončuji záznam…");
+    try {
+      if (w) {
+        w.postMessage("close");
+        await closed;
+        w.terminate();
+      }
+      const file = handle
+        ? await handle.getFile()
+        : new Blob(memory, { type: rec.mimeType });
+      if (!file.size) {
+        if (handle) await dir.removeEntry(name);
+        put("status", failed || "Bez záznamu");
+        return;
+      }
+      if (file.size !== total) failed = "Neúplný zápis";
+      show(file, name, handle ? name : null);
+      put("status", failed || reason || "Hotovo");
+      put("size", fmt(file.size));
+      put("sync", handle ? "Pracovní kopie na disku" : "Pouze v paměti");
+      put(
+        "alert",
+        failed
+          ? "Zkontrolujte zachovanou část."
+          : !heard
+            ? "Nebyl zjištěn zvuk. Zkontrolujte záznam."
+            : "",
+      );
+      $("download").click();
+    } catch {
+      put("status", "Export se nezdařil. Zkontrolujte pracovní kopie.");
+    } finally {
+      toggle(false);
+      await list();
+      await quota();
+    }
+  }
+  try {
+    if (!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder)
+      throw Error(
+        "Použijte Chrome nebo Edge na počítači přes HTTPS nebo místní soubor.",
+      );
+    toggle(true);
+    $("preview").pause();
+    $("stop").hidden = true;
+    for (const k of ["alert", "sync", "left"]) put(k, "");
+    put("status", "Vyberte kartu se zvukem");
+    put("size", "0 MB");
+    $("clock").value = time(0);
+    ctx = new AudioContext();
+    ctx.resume();
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { displaySurface: "browser" },
+      audio: { suppressLocalAudioPlayback: $("mute").checked },
+      selfBrowserSurface: "exclude",
+      surfaceSwitching: "exclude",
+      systemAudio: "exclude",
+    });
+    const [v] = stream.getVideoTracks(),
+      [a] = stream.getAudioTracks();
+    if (v?.getSettings().displaySurface !== "browser")
+      throw Error("Vyberte kartu, nikoli okno nebo obrazovku.");
+    if (!a) throw Error("Chybí zvuk. Zapněte sdílení zvuku karty.");
+    const audio = new MediaStream([a]),
+      meter = ctx.createAnalyser(),
+      buf = new Float32Array(2048);
+    ctx.createMediaStreamSource(audio).connect(meter);
+    rec = new MediaRecorder(video ? stream : audio, {
+      mimeType: video ? "video/webm;codecs=vp8,opus" : "audio/webm;codecs=opus",
+      audioBitsPerSecond: 96000,
+      videoBitsPerSecond: 1800000,
+    });
+    if (disk) {
+      handle = await dir.getFileHandle(name, { create: true });
+      w = worker(writer);
+      closed = new Promise((resolve) => (finish = resolve));
+      await new Promise((resolve, reject) => {
+        const fail = () => {
+          failed = "Zápis na disk selhal";
+          finish();
+          reject(
+            Error(
+              "Disk není dostupný. Zkontrolujte místo nebo vypněte pracovní kopii.",
+            ),
+          );
+          if (timer) stop(failed);
+        };
+        w.onerror = fail;
+        w.onmessage = ({ data }) => {
+          if (data === "ready") resolve();
+          else if (data === "done") finish();
+          else if (data === "error") fail();
+          else {
+            saved = data;
+            put("sync", "Uloženo " + fmt(saved));
+          }
+        };
+        w.postMessage({ handle });
+      });
+    }
+    if (a.readyState === "ended" || v.readyState === "ended")
+      throw Error("Sdílení již skončilo.");
+    wake();
+    $("result").hidden = true;
+    $("stop").hidden = false;
+    $("stop").disabled = false;
+    $("stop").onclick = () => stop("Zastaveno");
+    v.onended = a.onended = () => stop("Sdílení skončilo");
+    rec.ondataavailable = ({ data }) => {
+      if (!data.size) return;
+      total += data.size;
+      put("size", fmt(total));
+      if (w) {
+        w.postMessage(data);
+        if (total - saved > 64e6) stop("Pomalý zápis na disk");
+      } else memory.push(data);
+    };
+    rec.onstop = finishRecord;
+    rec.onerror = () => {
+      failed = "Přerušené nahrávání";
+      stop(failed);
+    };
+    put("status", "Čekám na zvuk…");
+    function tick() {
+      if (ending) return;
+      const now = performance.now();
+      meter.getFloatTimeDomainData(buf);
+      let peak = 0;
+      for (const x of buf) peak = Math.max(peak, Math.abs(x));
+      $("level").value = Math.sqrt(peak);
+      if (peak > 0.003) {
+        heard = true;
+        last = now;
+      }
+      if (!start) {
+        if ($("auto").checked && !heard) return;
+        rec.start(5000);
+        start = last = now;
+        put("status", "● Nahrávám " + (video ? "obraz a zvuk" : "zvuk"));
+      }
+      const dt = now - start,
+        quiet = now - last;
+      $("clock").value = time(dt);
+      put("left", ms ? "Zbývá " + time(ms - dt) : "Bez časového limitu");
+      put(
+        "alert",
+        quiet > 5000
+          ? sil && heard
+            ? "Ticho · zastavení za " +
+              Math.ceil(Math.max(0, sil - quiet) / 1000) +
+              " s"
+            : "Je ticho. Ověřte přehrávání."
+          : "",
+      );
+      if (ms && dt >= ms) stop("Časový limit");
+      else if (sil && heard && quiet >= sil) stop("Ukončeno po tichu");
+    }
+    timer = setInterval(tick, 80);
+    tick();
+  } catch (e) {
+    release();
+    w?.terminate();
+    toggle(false);
+    put(
+      "status",
+      e.name === "NotAllowedError"
+        ? "Sdílení bylo zrušeno nebo zamítnuto."
+        : e.message,
+    );
+  }
+};
+function show(file, name, key) {
+  if (current) URL.revokeObjectURL(current.url);
+  const url = URL.createObjectURL(file);
+  current = { file, name, key, url };
+  $("download").href = $("preview").src = url;
+  $("download").download = name;
+  $("preview").style.height = name.endsWith("-video.webm") ? "auto" : "58px";
+  put("title", "Záznam · " + fmt(file.size));
+  $("result").hidden = false;
+  $("text").hidden = $("txt").hidden = true;
+  put("msg", "");
+}
+function task(id, run) {
+  $(id).onclick = async () => {
+    if (working || busy || !current) return;
+    working = true;
+    $("start").disabled = true;
+    $("recovery").inert = true;
+    $(id).disabled = true;
+    put("msg", "Pracuji…");
+    try {
+      await run(current);
+    } catch (e) {
+      put(
+        "msg",
+        e.name === "AbortError"
+          ? "Zrušeno."
+          : "Operace se nezdařila. " + e.message,
+      );
+    } finally {
+      working = false;
+      $("start").disabled = false;
+      $("recovery").inert = false;
+      $(id).disabled = false;
+    }
+  };
+}
+task("save", async (item) => {
+  const dest = await showSaveFilePicker({ suggestedName: item.name });
+  const out = await dest.createWritable();
+  await item.file.stream().pipeTo(out);
+  const file = await dest.getFile();
+  if (file.size !== item.file.size) throw Error("Nesouhlasí velikost souboru.");
+  if (item.key) {
+    await dir.removeEntry(item.key);
+    show(file, item.name, null);
+    await list();
+    await quota();
+  }
+  put("msg", "Uloženo · " + file.name);
+});
+function dl(blob, ext) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = current.name.slice(0, -4) + ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function pcm(file) {
+  if (file.size > 500e6)
+    throw Error("Pro soubory nad 500 MB použijte externí převod nebo přepis.");
+  const ctx = new OfflineAudioContext(1, 1, 16000),
+    buf = await ctx.decodeAudioData(await file.arrayBuffer());
+  const mono = buf.getChannelData(0);
+  if (buf.numberOfChannels > 1) {
+    const r = buf.getChannelData(1);
+    for (let i = 0; i < mono.length; i++) mono[i] = (mono[i] + r[i]) / 2;
+  }
+  return mono;
+}
+task("wav", async ({ file }) => {
+  const samples = await pcm(file),
+    len = samples.length * 2,
+    b = new DataView(new ArrayBuffer(44 + len));
+  for (const [offset, str] of [
+    [0, "RIFF"],
+    [8, "WAVEfmt "],
+    [36, "data"],
+  ])
+    for (let i = 0; i < str.length; i++)
+      b.setUint8(offset + i, str.charCodeAt(i));
+  for (const [off, x] of [
+    [4, len + 36],
+    [16, 16],
+    [24, 16000],
+    [28, 32000],
+    [40, len],
+  ])
+    b.setUint32(off, x, true);
+  for (const [off, x] of [
+    [20, 1],
+    [22, 1],
+    [32, 2],
+    [34, 16],
+  ])
+    b.setUint16(off, x, true);
+  for (let i = 0; i < samples.length; i++)
+    b.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, samples[i])) * 32767, true);
+  dl(new Blob([b], { type: "audio/wav" }), "wav");
+  put("msg", "WAV je připraven.");
+});
+async function speech() {
+  self.onmessage = async ({ data }) => {
+    try {
+      const { pipeline, env } =
+        await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js");
+      env.allowLocalModels = false;
+      env.backends.onnx.wasm.numThreads = 1;
+      const model = await pipeline(
+        "automatic-speech-recognition",
+        "onnx-community/whisper-tiny",
+        { device: "wasm", dtype: "q8" },
+      );
+      postMessage({ ready: true });
+      const r = await model(data.samples, {
+        language: data.lang,
+        task: "transcribe",
+        chunk_length_s: 30,
+        stride_length_s: 5,
+      });
+      postMessage({ text: r.text });
+    } catch (e) {
+      postMessage({ error: e.message });
+    }
+  };
+}
+task("transcribe", async ({ file }) => {
+  const samples = await pcm(file),
+    w = worker(speech);
+  put("msg", "Načítám Whisper Tiny…");
+  try {
+    await new Promise((ok, no) => {
+      w.onerror = () => no(Error("Model se nepodařilo spustit."));
+      w.onmessage = ({ data }) => {
+        if (data.ready) return put("msg", "Přepisuji na tomto zařízení…");
+        if (data.error) return no(Error(data.error));
+        $("text").hidden = $("txt").hidden = false;
+        $("text").value = data.text;
+        put("msg", "Přepis dokončen.");
+        ok();
+      };
+      w.postMessage({ samples, lang: $("lang").value }, [samples.buffer]);
+    });
+  } finally {
+    w.terminate();
+  }
+});
+$("txt").onclick = () =>
+  dl(new Blob([$("text").value], { type: "text/plain;charset=utf-8" }), "txt");
+if (!offline) {
+  navigator.serviceWorker?.register("./sw.js").catch(() => {});
+  Promise.all(
+    ["index.html", "app.js"].map(async (path) => (await fetch(path)).text()),
+  )
+    .then(([html, js]) => {
+      const page = html
+        .replace(/<link[^>]+>/g, "")
+        .replace(/@font-face\s*\{[^}]*\}/g, "")
+        .replace(
+          '<script src="app.js"></script>',
+          () =>
+            "<script>" +
+            js.replaceAll("</script>", "<\\/script>") +
+            "</script>",
+        );
+      $("offline").href = URL.createObjectURL(
+        new Blob([page], { type: "text/html" }),
+      );
+    })
+    .catch(() => ($("offline").hidden = true));
+} else $("offline").hidden = true;
+init();

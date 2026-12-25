@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffda38" />
+    <title>Záznamník • Zvuk a video z webových stránek</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(latin.woff2);
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Inter;
+        src: url(latin-ext.woff2);
+        unicode-range: U+0100-024F;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f6f2;
+        color: #151618;
+        font:
+          16px/1.5 Inter,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(94%, 760px);
+        margin: 4vh auto;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: clamp(30px, 5vw, 46px);
+        letter-spacing: -0.055em;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+      }
+      i {
+        border: 10px solid #ffda38;
+        border-radius: 50%;
+        background: #151618;
+        width: 44px;
+        height: 44px;
+      }
+      p {
+        margin: 8px 0 18px;
+        color: #545659;
+      }
+      article,
+      aside {
+        background: white;
+        border: 1px solid #dddeda;
+        border-radius: 22px;
+        padding: clamp(16px, 4vw, 30px);
+        margin: 16px 0;
+        box-shadow: 0 6px 20px #1111;
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      label,
+      summary {
+        display: block;
+        font-weight: 650;
+        margin: 10px 0;
+      }
+      summary {
+        display: list-item;
+        cursor: pointer;
+      }
+      label {
+        flex: 1;
+        min-width: min(235px, 100%);
+      }
+      input:not([type="checkbox"]),
+      select,
+      textarea,
+      button,
+      a.btn {
+        border: 1px solid #cdced0;
+        border-radius: 11px;
+        padding: 12px;
+        background: white;
+        color: inherit;
+        font: inherit;
+        width: 100%;
+        margin-top: 5px;
+      }
+      input[type="checkbox"] {
+        accent-color: black;
+        width: 18px;
+        height: 18px;
+        vertical-align: middle;
+      }
+      button,
+      a.btn {
+        cursor: pointer;
+        text-align: center;
+        font-weight: 700;
+        text-decoration: none;
+        display: block;
+      }
+      button:hover,
+      a.btn:hover {
+        box-shadow: 0 0 0 2px #151618;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      #start,
+      #download {
+        background: #ffda38;
+        border: 0;
+        padding: 16px;
+      }
+      #stop {
+        background: #ffe0dc;
+      }
+      section {
+        background: #18191c;
+        color: white;
+        border-radius: 16px;
+        padding: 22px;
+        margin: 15px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      output {
+        display: block;
+        font-weight: 700;
+        font-size: clamp(36px, 9vw, 66px);
+        letter-spacing: -0.045em;
+      }
+      #title {
+        overflow-wrap: anywhere;
+      }
+      #status {
+        color: #ffda38;
+        font-weight: 700;
+      }
+      progress {
+        width: 100%;
+        height: 14px;
+        accent-color: #ffda38;
+      }
+      small,
+      footer,
+      section,
+      .note {
+        font-size: 14px;
+      }
+      small,
+      footer,
+      .note {
+        color: #575a60;
+      }
+      section .row {
+        color: #dadada;
+      }
+      #alert {
+        color: #ffdf89;
+      }
+      video {
+        width: 100%;
+        max-height: 340px;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 0 0 8px;
+      }
+      a {
+        color: inherit;
+      }
+      #archives div {
+        border-top: 1px solid #ddd;
+        padding: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      .row button,
+      .row a.btn {
+        flex: 1;
+        min-width: 125px;
+      }
+      textarea {
+        height: 200px;
+      }
+      footer {
+        margin-bottom: 3rem;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><i></i>Záznamník</h1>
+        <small>Bez registrace · Zdarma</small>
+      </header>
+      <p>
+        Nahrávejte zvuk i video z webových stránek přímo v prohlížeči. Nahrávky
+        zůstávají u vás.
+      </p>
+      <aside id="recovery" hidden>
+        <h2>Pracovní kopie v tomto prohlížeči</h2>
+        <p>
+          Po přerušení může chybět konec záznamu. Kopii smažte až po kontrole
+          staženého souboru.
+        </p>
+        <div id="archives"></div>
+      </aside>
+      <article>
+        <fieldset id="options">
+          <div class="row">
+            <label
+              >Název souboru<input
+                id="name"
+                maxlength="70"
+                value="Přednáška" /></label
+            ><label
+              >Co nahrávat<select id="mode">
+                <option value="audio">Pouze zvuk</option>
+                <option value="video">Obraz a zvuk</option>
+              </select></label
+            >
+          </div>
+          <details>
+            <summary>Časovač a pokročilé nastavení</summary>
+            <div class="row">
+              <label
+                >Limit v minutách (0 = bez limitu)<input
+                  type="number"
+                  id="limit"
+                  min="0"
+                  step="any"
+                  value="0"
+              /></label>
+              <label
+                >Ukončit po tichu<select id="silence">
+                  <option value="0">Vypnuto</option>
+                  <option value="30">30 sekund</option>
+                  <option value="60">1 minuta</option>
+                  <option value="120">2 minuty</option>
+                </select></label
+              >
+            </div>
+            <label
+              ><input type="checkbox" id="auto" /> Začít až při prvním
+              zvuku</label
+            >
+            <small
+              >Začátek může být o zlomek sekundy kratší. Delší pauza může záznam
+              předčasně ukončit.</small
+            >
+            <label
+              ><input type="checkbox" id="mute" /> Ztlumit místní
+              přehrávání</label
+            >
+            <label
+              ><input type="checkbox" id="awake" checked /> Udržet obrazovku
+              zapnutou při zobrazení této stránky</label
+            >
+            <label
+              ><input type="checkbox" id="disk" checked /> Průběžně ukládat
+              pracovní kopii v prohlížeči</label
+            >
+            <small
+              >Bez kopie hrozí ztráta při pádu a nedostatku paměti. Při práci na
+              pozadí mohou mít časovače zpoždění.</small
+            >
+          </details>
+          <div class="note" id="estimate"></div>
+        </fieldset>
+        <section>
+          <div class="row">
+            <span id="status" role="status">Připraveno</span
+            ><span id="size">0 MB</span>
+          </div>
+          <output id="clock">00:00:00</output>
+          <div class="row"><span id="left"></span><span id="sync"></span></div>
+          <progress
+            id="level"
+            max="1"
+            value="0"
+            aria-label="Úroveň zvuku"
+          ></progress>
+          <div class="row">
+            <span>Úroveň zvuku</span><span id="wake"></span>
+          </div>
+          <div id="alert"></div>
+        </section>
+        <button id="start">Vybrat kartu a nahrávat</button
+        ><button id="stop" hidden>Zastavit a uložit</button>
+        <p class="note">
+          V Chromu nebo Edge na počítači vyberte <b>kartu prohlížeče</b> a
+          zapněte <b>Sdílet zvuk karty</b>. Pak spusťte přehrávání. Během
+          záznamu nezavírejte stránku a neuspávejte počítač.
+        </p>
+      </article>
+      <article id="result" hidden>
+        <h2 id="title"></h2>
+        <video controls id="preview"></video>
+        <a class="btn" id="download" download>Stáhnout WebM</a>
+        <div class="row">
+          <button id="save">Uložit jako…</button
+          ><button id="wav">Převést do WAV</button>
+        </div>
+        <small
+          >Převod a přepis přijímají záznamy do 500 MB. WAV pro řeč · mono, 16
+          kHz. Převod a přepis potřebují více paměti. U dlouhých záznamů si
+          nejprve uložte WebM.</small
+        >
+        <details>
+          <summary>Místní přepis řeči · beta</summary>
+          <p>
+            Po kliknutí se z jsDelivr a Hugging Face načte software a
+            vícejazyčný model Whisper Tiny. Přepis běží na vašem počítači.
+            Výsledek zkontrolujte.
+          </p>
+          <label
+            >Jazyk<select id="lang">
+              <option value="czech">Čeština</option>
+              <option value="slovak">Slovenština</option>
+              <option value="english">Angličtina</option>
+            </select></label
+          >
+          <button id="transcribe">Načíst model a přepsat</button
+          ><textarea id="text" aria-label="Přepis" hidden></textarea
+          ><button id="txt" hidden>Stáhnout TXT</button>
+        </details>
+        <div id="msg" role="status"></div>
+      </article>
+      <footer>
+        Nahrávejte jen obsah, k jehož záznamu máte oprávnění. Respektujte
+        soukromí ostatních. Záznamník nepoužívá mikrofon ani analytické
+        skripty.<br /><br /><a href="https://github.com/vmanena/zaznamnik"
+          >Zdrojový kód a návod</a
+        >
+        ·
+        <a id="offline" download="zaznamnik.html"
+          >Stáhnout aplikaci pro práci offline</a
+        >
+      </footer>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

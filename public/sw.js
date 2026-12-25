@@ -1,0 +1,42 @@
+const key = "zaznamnik-v1";
+self.oninstall = (e) =>
+  e.waitUntil(
+    caches
+      .open(key)
+      .then((c) =>
+        c.addAll([
+          "./",
+          "index.html",
+          "app.js",
+          "icon.svg",
+          "icon-192.png",
+          "icon-512.png",
+          "manifest.webmanifest",
+          "latin.woff2",
+          "latin-ext.woff2",
+        ]),
+      ),
+  );
+self.onactivate = (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith("zaznamnik-") && k !== key)
+            .map((k) => caches.delete(k)),
+        ),
+      ),
+  );
+self.onfetch = (e) => {
+  if (
+    new URL(e.request.url).origin === location.origin &&
+    e.request.method === "GET"
+  )
+    e.respondWith(
+      caches
+        .open(key)
+        .then(async (c) => (await c.match(e.request)) || fetch(e.request)),
+    );
+};
