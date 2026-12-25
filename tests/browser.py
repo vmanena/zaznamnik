@@ -51,6 +51,15 @@ def check_media(path, video=False):
 
 def record(page, folder, mode):
     page.locator("#formats label").nth(int(mode == "video")).click()
+    if page.locator("#limit").is_visible():
+        page.fill("#limit", "0")
+    if mode == "video":
+        expect(page.locator("#compactChoice")).to_be_hidden()
+    else:
+        page.locator("#compact").set_checked(mode == "compact")
+        expect(page.locator("#estimate")).to_contain_text(
+            "14 MB" if mode == "compact" else "43 MB"
+        )
     if not page.locator("#limit").is_visible():
         page.locator("summary").first.click()
     page.fill("#limit", "0.03")
@@ -75,8 +84,9 @@ def run(browser, url, folder):
     expect(page.locator("h1")).to_have_text("Záznamník")
     page.evaluate("async () => { await navigator.serviceWorker.ready }")
     expect(page.locator("#result textarea")).to_have_count(0)
-    for mode in ("audio", "video"):
+    for mode in ("audio", "compact", "video"):
         record(page, folder, mode)
+    assert (folder / "compact.webm").stat().st_size < (folder / "audio.webm").stat().st_size
     standalone = folder / "offline.html"
     download(page, "#offline", standalone)
 

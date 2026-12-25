@@ -16,7 +16,7 @@ Aplikace nepoužívá mikrofon. Nahrávejte jen obsah, ke kterému máte oprávn
 
 ## Dlouhé záznamy a obnova
 
-- Limit 0 ponechá nahrávání bez pevného časového omezení. Hodina zvuku při 96 kb/s zabere přibližně 43 MB, s videem při 1,8 Mb/s celkem asi 853 MB. Skutečná velikost se liší.
+- Limit 0 ponechá nahrávání bez pevného časového omezení. Hodina zvuku při 96 kb/s zabere přibližně 43 MB, v režimu **Úsporný zvuk pro řeč** při 32 kb/s asi 14 MB, s videem při 1,8 Mb/s celkem asi 853 MB. Skutečná velikost se liší.
 - Během záznamu se data přibližně po pěti sekundách připisují do jediného pracovního WebM v OPFS. Zobrazená kvóta prohlížeče je odhad. Počítejte s místem i pro export. Při pomalém zápisu, nedostatku místa nebo chybě může záznam skončit dříve.
 - Po přerušení otevřete Záznamník na stejné adrese ve stejném profilu a vyberte pracovní kopii. Obnovuje se uložená část. Konec může chybět a neuzavřený soubor nemusí jít přehrát všude. Vymazání dat webu, anonymní režim či uvolnění úložiště prohlížečem mohou kopie odstranit.
 - Po běžném stažení zůstává pracovní kopie v prohlížeči. Po kontrole ji ručně smažte, zvlášť na sdíleném počítači. Volba **Uložit jako…** v podporovaném prohlížeči po dokončení zápisu a ověření velikosti pracovní kopii odstraní.
@@ -26,7 +26,7 @@ Aplikace nepoužívá mikrofon. Nahrávejte jen obsah, ke kterému máte oprávn
 
 ## Formáty a soukromí
 
-Zvuk se ukládá jako Opus, video jako VP8 s Opusem. Volitelný převod do WAV (mono, 16 kHz, 16 bitů) zpracovává celý soubor v paměti. Vstup může mít nejvýše 500 MB. U delších nahrávek si nejprve uložte WebM.
+Zvuk se ukládá jako Opus, video jako VP8 s Opusem. Volitelný převod do WAV (mono, 16 kHz, 16 bitů, asi 115 MB za hodinu) zpracovává celý soubor v paměti. Vstup může mít nejvýše 500 MB. U delších nahrávek si nejprve uložte WebM.
 
 Záznamník zpracovává nahrávky přímo v prohlížeči a nikam je neodesílá. Na sdíleném počítači po kontrole staženého souboru smažte pracovní kopii a zkontrolujte složku se staženými soubory.
 

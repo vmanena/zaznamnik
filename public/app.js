@@ -44,15 +44,14 @@ async function quota() {
   } catch {}
   estimate();
 }
+function audioRate(video) {
+  return !video && $("compact").checked ? 32000 : 96000;
+}
 function estimate() {
-  const min = +$("limit").value || 60,
-    n =
-      ((document.querySelector("input[name=mode]:checked").value === "video"
-        ? 1896000
-        : 96000) *
-        min *
-        60) /
-      8;
+  const video = document.querySelector("input[name=mode]:checked").value === "video";
+  $("compactChoice").hidden = video;
+  const min = +$("limit").value || 60;
+  const n = (audioRate(video) + (video ? 1800000 : 0)) * min * 60 / 8;
   const box = $("estimate");
   box.textContent =
     min === 60
@@ -340,7 +339,7 @@ $("start").onclick = async () => {
     ctx.createMediaStreamSource(audio).connect(meter);
     rec = new MediaRecorder(video ? stream : audio, {
       mimeType: video ? "video/webm;codecs=vp8,opus" : "audio/webm;codecs=opus",
-      audioBitsPerSecond: 96000,
+      audioBitsPerSecond: audioRate(video),
       videoBitsPerSecond: 1800000,
     });
     if (disk) {
