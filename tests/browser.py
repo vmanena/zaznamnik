@@ -557,10 +557,8 @@ def run(browser, url, folder):
     crop_snapshots(page, folder, offline=True)
     audio_crop_snapshots(page, folder, offline=True)
     assert not errors, errors
-    for selector in ("#header-help", "#help"):
-        expect(page.locator(selector)).to_have_attribute(
-            "href", "./jak-to-funguje/"
-        )
+    expect(page.locator("#header-help")).to_have_attribute("href", "./jak-to-funguje/")
+    expect(page.locator('footer a[href="./jak-to-funguje/"]')).to_have_count(0)
     print("OK nahrávání v PWA bez připojení")
 
 
