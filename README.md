@@ -6,6 +6,8 @@ Pro přednášky a školení můžete nahrávat jen zvuk a [pořizovat klíčov�
 
 [**Spustit Záznamník**](https://zaznamnik.manena.info/) · [Jak to funguje?](https://zaznamnik.manena.info/jak-to-funguje/)
 
+Na stránce [Jak to funguje?](https://zaznamnik.manena.info/jak-to-funguje/#ukazka) najdete krátkou animovanou ukázku nahrávání přednášky se zvukovou detekcí a automatickými snímky.
+
 ## První záznam
 
 1. V Chromu nebo Edge na počítači si v nové kartě nebo okně otevřete stránku, kterou chcete nahrávat. Přehrávání pozastavte.

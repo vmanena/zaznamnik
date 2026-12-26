@@ -208,6 +208,74 @@
       @media(max-width:587px) {
         .diagram { max-width:324px; aspect-ratio:324/504; }
       }
+
+      .demo { margin: 20px 0; padding: 18px; background: #fff; border: 1px solid #dddeda; border-radius: 20px; }
+      .demo h2 { margin: 0 0 12px; }
+      .demo-stage { background: #f6f6f2; border-radius: 14px; padding: clamp(12px, 3vw, 22px); overflow: hidden; }
+      .demo-pair { display: grid; grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr); align-items: center; gap: 10px; }
+      .demo-window { overflow: hidden; border: 2px solid #18191c; border-radius: 12px; background: white; box-shadow: 3px 4px #18191c; min-width: 0; }
+      .demo-bar { display: flex; align-items: center; gap: 7px; padding: 8px; border-bottom: 2px solid #18191c; font-weight: 750; font-size: 13px; white-space: nowrap; }
+      .demo-dots { color: #18191c; font-size: 10px; letter-spacing: 1px; }
+      .demo-content { padding: 10px; height: 244px; display: flex; flex-direction: column; gap: 8px; }
+      .demo-slide { background: #fff2b7; border-radius: 7px; flex: 1; padding: 13px; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+      .demo-slide strong { font-size: clamp(15px, 2.8vw, 23px); line-height: 1.15; letter-spacing: -.04em; }
+      .demo-slide small { font-size: 11px; font-weight: 700; }
+      .demo-slide-art { display:flex; align-items: center; gap: 5px; height: 42px; margin-top: 9px; }
+      .demo-slide-art span { display:block; height: 12px; width: 23%; background:#18191c; border-radius: 3px; transition: height .25s, background .25s; }
+      .demo-slide-art span:nth-child(2) {height:28px;background:#d3ad1e}
+      .demo-slide-art span:nth-child(3) {height:20px}
+      .demo[data-slide="2"] .demo-slide-art span:nth-child(1) {height:35px;background:#d3ad1e}
+      .demo[data-slide="2"] .demo-slide-art span:nth-child(2) {height:17px;background:#18191c}
+      .demo[data-slide="3"] .demo-slide-art span:nth-child(3) {height:38px;background:#d3ad1e}
+      .demo-playback { display:flex; align-items:center; gap:8px; background:#18191c; color:white; border-radius:6px; padding:6px 9px; font-size:12px; font-weight: 650; }
+      .demo-track { flex:1; height:4px; background:#666; border-radius:6px; overflow:hidden; }
+      .demo-track i { display:block; height:100%; background:#ffda38; width:0; }
+      .demo-arrow { text-align:center; font-size:32px; font-weight:800; color:#18191c; transition: color .25s, transform .25s; }
+      .demo[data-phase="record"] .demo-arrow { color:#b28700; transform:translateX(3px); }
+      .demo-status { background:#18191c; border-radius:7px; color:white; padding:8px 10px; min-height:67px; }
+      .demo-status b { display:block; color:#ffda38; font-size:13px; line-height:1.3; }
+      .demo-time { font-size:24px; font-weight:750; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.05em; }
+      .demo-level { height:6px; background:#4d4e50; border-radius:4px; overflow:hidden; margin:4px 0 0; }
+      .demo-level i { display:block; width:0; height:100%; background:#ffda38; border-radius:4px; }
+      .demo-options { display:grid; gap:4px; font-size:11px; font-weight:650; line-height:1.3; }
+      .demo-opt { display:flex; align-items:center; gap:6px; }
+      .demo-opt:before { content:""; flex:none; width:13px; height:13px; border-radius:3px; border:1px solid #898a86; }
+      .demo[data-phase]:not([data-phase="intro"]) .demo-opt:before { content:"✓"; background:#ffda38; border-color:#ffda38; text-align:center; font-size:10px; line-height:13px; }
+      .demo-photos { display:flex; gap:5px; align-items:center; font-size:11px; font-weight:700; min-height:21px; }
+      .demo-photos span { width:22px; height:16px; border:1px solid #18191c; border-radius:3px; background:#fff2b7; opacity:.15; transition:opacity .2s, transform .2s; }
+      .demo-photos span.on { opacity:1; transform:translateY(-2px); box-shadow:1px 1px #18191c; }
+      .demo-action { font-size:11px; text-align:center; padding:5px; border-radius:5px; background:#ffda38; font-weight:750; margin-top:auto; }
+      .demo[data-phase="record"] .demo-action,.demo[data-phase="silence"] .demo-action { background:#ffe0dc; }
+      .demo-output { display:none; min-height:283px; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; }
+      .demo[data-phase="export"] .demo-output,.demo[data-phase="ai"] .demo-output {display:flex}
+      .demo[data-phase="export"] .demo-pair,.demo[data-phase="ai"] .demo-pair {display:none}
+      .demo-file { width: min(112px, 32%); min-width:88px; padding:12px 5px; border:2px solid #18191c; border-radius:10px; background:white; box-shadow:3px 3px #18191c; text-align:center; font-size:13px; font-weight:750; }
+      .demo-file b { display:block; font-size:25px; color:#18191c; background:#fff2b7; border-radius:5px; margin:0 6px 7px; }
+      .demo-ai { display:none; font-size:15px; font-weight:750; background:#ffda38; border:2px solid #18191c; box-shadow:3px 3px #18191c; border-radius:10px; padding:10px 12px; }
+      .demo[data-phase="ai"] .demo-ai {display:block}
+      .demo-caption { min-height:116px; padding-top:14px; }
+      .demo-caption strong { display:block; font-size:18px; letter-spacing:-.03em; line-height:1.3; margin-bottom:5px; }
+      .demo-caption p { font-size:14px; line-height:1.5; margin:0; }
+      .demo-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .demo-controls button { border:1px solid #dddeda; border-radius:8px; background:#f6f6f2; font:inherit; font-weight:650; font-size:13px; padding:8px 12px; color:#18191c; cursor:pointer; }
+      .demo-controls button:disabled {opacity:.4; cursor:default}
+      .demo-controls .demo-play { background:#ffda38; border-color:#ffda38; min-width:110px; }
+      .demo-controls button:focus-visible {outline:3px solid #18191c; outline-offset:2px}
+      .demo-progress {flex:1; min-width:70px; accent-color:#b28700; cursor:pointer}
+      .demo-clock {font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+      .demo:fullscreen { margin:0; border:0; border-radius:0; display:flex; flex-direction:column; justify-content:center; padding:24px; background:#fff; }
+      .demo:fullscreen > * {width:min(100%, 850px); margin-left:auto; margin-right:auto;}
+      @media(max-width:580px) {
+        .demo-pair {grid-template-columns:1fr; max-width:315px; margin:auto; gap:8px;}
+        .demo-arrow {transform:rotate(90deg);font-size:25px;line-height:1}
+        .demo[data-phase="record"] .demo-arrow {transform:rotate(90deg) translateX(3px)}
+        .demo-content {height:244px}
+        .demo-output {min-height:600px;}
+        .demo-caption {min-height:140px}
+        .demo-progress {flex-basis:60%}
+      }
+      @media(prefers-reduced-motion:reduce){.demo * {transition:none!important}}
+
     </style>
   </head>
   <body>
@@ -221,6 +289,49 @@
         <strong>Nahráváte jen vybranou kartu.</strong> Můžete si pustit přednášku a v jiné kartě dál pracovat. Zvuk z ostatních karet ani váš mikrofon se do záznamu nepřimíchají.
       </div>
       <img class="diagram" src="./zaznam.svg" alt="V jedné kartě přehráváte video. Šipka ukazuje do druhé karty, kde Záznamník nahrává jeho zvuk." />
+
+      <article class="demo" id="ukazka" data-phase="intro" data-slide="1" hidden>
+        <h2>Jak nahrát přednášku</h2>
+        <div class="demo-stage">
+          <div class="demo-pair" aria-hidden="true">
+            <div class="demo-window">
+              <div class="demo-bar"><span class="demo-dots">●●●</span> Přednáška</div>
+              <div class="demo-content">
+                <div class="demo-slide"><small>Výuková prezentace</small><strong id="demo-slide">Jak funguje počítač</strong><div class="demo-slide-art"><span></span><span></span><span></span></div></div>
+                <div class="demo-playback"><span id="demo-player">▶</span><div class="demo-track"><i id="demo-video-progress"></i></div><span id="demo-video-label">Pozastaveno</span></div>
+              </div>
+            </div>
+            <div class="demo-arrow">➜</div>
+            <div class="demo-window">
+              <div class="demo-bar"><span class="demo-dots">●●●</span> Záznamník</div>
+              <div class="demo-content">
+                <div class="demo-status"><b id="demo-status">Připraveno</b><div class="demo-time" id="demo-timer">00:00:00</div><div class="demo-level"><i id="demo-level"></i></div></div>
+                <div class="demo-options"><div class="demo-opt">Pouze zvuk</div><div class="demo-opt">Začít až při prvním zvuku</div><div class="demo-opt">Ukončit po 60 s ticha</div><div class="demo-opt">Automatické snímky</div></div>
+                <div class="demo-photos"><span></span><span></span><span></span><b id="demo-count">Snímky: 0</b></div>
+                <div class="demo-action" id="demo-action">Vybrat kartu a nahrávat</div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-output" aria-hidden="true">
+            <div class="demo-file"><b>♫</b>Zvuk<br>WebM / WAV</div>
+            <div class="demo-file"><b>▤</b>Snímky<br>PDF</div>
+            <div class="demo-ai">➜ Gemini Notebook<br>nebo další nástroj AI</div>
+          </div>
+          <div class="demo-caption" aria-live="polite">
+            <strong id="demo-title">Připravte si přednášku</strong>
+            <p id="demo-text">Otevřete přednášku v samostatné kartě a přehrávání zatím pozastavte.</p>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <button type="button" class="demo-play" id="demo-play">▶ Přehrát</button>
+          <button type="button" id="demo-prev" aria-label="Předchozí krok">←</button>
+          <button type="button" id="demo-next" aria-label="Další krok">→</button>
+          <input class="demo-progress" id="demo-progress" type="range" min="0" max="52" step="0.1" value="0" aria-label="Pozice v animaci">
+          <span class="demo-clock" id="demo-clock">0:00 / 0:52</span>
+          <button type="button" id="demo-fullscreen" hidden>Celá obrazovka</button>
+        </div>
+      </article>
+
       <article>
         <section>
           <h2>První nahrávka ve čtyřech krocích</h2>
@@ -337,5 +448,68 @@
       </div>
       <footer><a href="https://manena.info">Václav Maněna</a> · <a href="https://github.com/vmanena/zaznamnik">Zdrojový kód</a> · <a href="https://wtfpl.cz/" target="_blank" rel="noopener noreferrer" aria-label="Licence WTFPL v2 česky"><img src="../wtfpl-badge.svg" width="86" height="22" alt="WTFPL" style="vertical-align:middle" /></a></footer>
     </main>
+    <script>
+
+      (() => {
+        const get = id => document.getElementById("demo-" + id);
+        const demo = document.getElementById("ukazka");
+        const scenes = [
+          { at:0, phase:"intro", title:"Připravte si přednášku", text:"Otevřete přednášku v samostatné kartě a přehrávání zatím pozastavte." },
+          { at:7, phase:"setup", title:"Nastavte Záznamník", text:"Zvolte Pouze zvuk, detekci prvního zvuku, ukončení po tichu a automatické snímky. Vyberte kartu přednášky a povolte sdílení zvuku." },
+          { at:15, phase:"wait", title:"Nahrávání počká na zvuk", text:"Spusťte přednášku. Záznamník začne nahrávat, až zaznamená první zvuk." },
+          { at:21, phase:"record", title:"Zvuk i klíčové snímky", text:"Zatímco běží přednáška, Záznamník ukládá zvuk. Při výrazné a ustálené změně obrazu zachytí snímek." },
+          { at:34, phase:"silence", title:"Přednáška skončila", text:"Po nastavené době ticha se záznam automaticky ukončí (v ukázce je čas zrychlený). Při dlouhých pauzách ve výkladu zvolte raději časovač nebo ruční zastavení." },
+          { at:42, phase:"export", title:"Uložte dva soubory", text:"Uložte zvuk ve WebM, případně ho převeďte do WAV. Snímky stáhněte jako PDF dříve, než zavřete kartu." },
+          { at:47, phase:"ai", title:"Od záznamu ke studijním podkladům", text:"Zvuk a PDF vložte do Gemini Notebooku nebo jiného nástroje AI, který je podporuje. Můžete získat shrnutí, otázky nebo poznámky." }
+        ];
+        const duration = 52;
+        let t = 0, running = false, last = 0, frame;
+        const clock = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+        const set = (id, value) => {const e=get(id); if(e.textContent!==value)e.textContent=value;};
+        const render = () => {
+          const index = scenes.findLastIndex(s => s.at <= t), scene = scenes[index];
+          const phase = scene.phase;
+          const recording = phase === "record", silence = phase === "silence", playing = recording || t >= 19 && phase === "wait";
+          const snap = t < 23 ? 0 : t < 27 ? 1 : t < 31 ? 2 : 3;
+          const slide = t < 26 ? 1 : t < 30 ? 2 : 3;
+          demo.dataset.phase=phase; demo.dataset.slide=slide;
+          set("title",scene.title); set("text",scene.text);
+          set("slide",["Jak funguje počítač","Procesor a paměť","Ukládání dat"][slide-1]);
+          set("player",playing?"Ⅱ":"▶");
+          set("video-label",playing?"Přehrává se":silence?"Konec":"Pozastaveno");
+          get("video-progress").style.width=Math.min(100,Math.max(0,(t-19)/15*100))+"%";
+          set("status",phase==="intro"?"Připraveno":phase==="setup"?"Sdílet zvuk karty":phase==="wait"?"Čekám na zvuk":recording?"● Nahrávám zvuk":"● Ticho – čekám");
+          const recorded = Math.max(0,Math.floor((Math.min(t,41)-21)*9));
+          set("timer","00:"+String(Math.floor(recorded/60)).padStart(2,"0")+":"+String(recorded%60).padStart(2,"0"));
+          get("level").style.width=(recording?45+34*Math.abs(Math.sin(t*7)):0)+"%";
+          set("count","Snímky: "+snap);
+          demo.querySelectorAll(".demo-photos span").forEach((el,i)=>el.classList.toggle("on",i<snap));
+          set("action",phase==="intro"||phase==="setup"?"Vybrat kartu a nahrávat":"Zastavit a uložit");
+          get("progress").value=t; get("clock").textContent=clock(t)+" / "+clock(duration);
+          set("play",running?"Ⅱ Pozastavit":t>=duration?"↻ Znovu":"▶ Přehrát");
+          get("prev").disabled=index===0 && t===0;
+          get("next").disabled=index===scenes.length-1;
+        };
+        function pause(){running=false;cancelAnimationFrame(frame);render();}
+        function tick(now){if(!running)return; t=Math.min(duration,t+(now-last)/1000);last=now;if(t>=duration){pause();return;}render();frame=requestAnimationFrame(tick);}
+        function start(){if(t>=duration)t=0;running=true;last=performance.now();render();frame=requestAnimationFrame(tick);}
+        get("play").addEventListener("click",()=>running?pause():start());
+        get("progress").addEventListener("input",e=>{t=Number(e.target.value);if(t>=duration)pause();else render();});
+        get("prev").addEventListener("click",()=>{const i=scenes.findLastIndex(s=>s.at<=t);t=scenes[Math.max(0,i-1)].at;render();});
+        get("next").addEventListener("click",()=>{const next=scenes.find(s=>s.at>t);if(next)t=next.at;render();});
+        if (demo.requestFullscreen && document.fullscreenEnabled) {
+          const fullscreen = get("fullscreen");
+          fullscreen.hidden = false;
+          fullscreen.addEventListener("click", () => {
+            if (document.fullscreenElement === demo) document.exitFullscreen().catch(() => {});
+            else demo.requestFullscreen().catch(() => {});
+          });
+          document.addEventListener("fullscreenchange",()=>set("fullscreen",document.fullscreenElement===demo?"Ukončit celou obrazovku":"Celá obrazovka"));
+        }
+        document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)pause();});
+        demo.hidden=false;render();
+      })();
+
+    </script>
   </body>
 </html>
