@@ -709,6 +709,11 @@
         <div id="snapshotControls">
           <label><input id="autoSnapshots" type="checkbox" />
             Automaticky pořizovat snímky při změně obrazu</label>
+          <div id="snapshotCropChoice">
+            <label><input id="snapshotCrop" type="checkbox" aria-describedby="snapshotCropHelp" />
+              Ukládat snímky pouze z vybrané oblasti</label>
+            <small id="snapshotCropHelp">Po výběru karty označíte oblast pro ruční i automatické snímky. WebM bude obsahovat pouze zvuk.</small>
+          </div>
           <div id="snapshotLive" hidden>
             <div class="row">
               <button id="snapshot" type="button" disabled><svg aria-hidden="true" width="19" height="19"
@@ -723,7 +728,7 @@
           <li><span>V Chromu nebo Edge na počítači si v nové kartě nebo okně otevřete stránku, kterou chcete nahrávat.</span></li>
           <li><span>Vraťte se do Záznamníku a klikněte na <b>Vybrat kartu a nahrávat</b>.</span></li>
           <li><span>Vyberte kartu s videem nebo zvukem, zapněte <b>Sdílet zvuk karty</b> a potvrďte sdílení.</span></li>
-          <li><span>Pokud máte zapnutou volbu <b>Nahrávat pouze vybranou oblast</b>, vraťte se do Záznamníku, tažením myši v náhledu označte požadovanou oblast a klikněte na <b>Potvrdit a nahrávat</b>.</span></li>
+          <li><span>Pokud máte zapnutou volbu <b>Nahrávat pouze vybranou oblast</b> nebo <b>Ukládat snímky pouze z vybrané oblasti</b>, vraťte se do Záznamníku, tažením myši v náhledu označte požadovanou oblast a klikněte na <b>Potvrdit a nahrávat</b>.</span></li>
           <li><span>Na vybrané kartě spusťte přehrávání.</span></li>
         </ol>
         <small>Během záznamu nezavírejte stránku a neuspávejte počítač.</small>

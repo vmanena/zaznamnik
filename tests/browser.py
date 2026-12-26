@@ -323,6 +323,63 @@ def crop_snapshots(page, folder, offline=False):
     print("OK snímky v oříznuté oblasti a současný záznam videa", flush=True)
 
 
+def audio_crop_snapshots(page, folder, offline=False):
+    page.locator("#formats label").nth(0).click()
+    expect(page.locator("#cropChoice")).to_be_hidden()
+    expect(page.locator("#snapshotCropChoice")).to_be_visible()
+    if not page.locator("#limit").is_visible():
+        page.locator("summary").first.click()
+    page.fill("#limit", "0")
+    page.check("#snapshotCrop")
+    page.uncheck("#autoSnapshots")
+    # Cancellation must only be reported when the region dialog was cancelled.
+    page.evaluate("""() => {
+      window.originalPicker = navigator.mediaDevices.getDisplayMedia;
+      navigator.mediaDevices.getDisplayMedia = async () => {
+        throw new DOMException("Test", "AbortError");
+      };
+    }""")
+    page.click("#start")
+    expect(page.locator("#status")).to_contain_text("Sdílení karty se nepodařilo zahájit")
+    expect(page.locator("#cropDialog")).to_be_hidden()
+    page.evaluate("navigator.mediaDevices.getDisplayMedia = window.originalPicker")
+    page.click("#start")
+    expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
+    expect(page.locator("#cropTitle")).to_have_text("Vyberte oblast pro snímky")
+    page.click("#cropCancel")
+    expect(page.locator("#status")).to_have_text("Výběr oblasti byl zrušen.")
+    expect(page.locator("#start")).to_be_enabled()
+    page.click("#start")
+    expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
+    expect(page.locator("#status")).to_have_text("Vyberte oblast pro snímky")
+    expect(page.locator("#clock")).to_have_text("00:00:00")
+    set_crop_rect(page, 160, 20, 100, 80)
+    page.click("#cropConfirm")
+    expect(page.locator("#status")).to_have_text("Nahrávám zvuk")
+    expect(page.locator("#snapshotCrop")).to_be_disabled()
+    expect(page.locator("#snapshot")).to_be_enabled(timeout=10000)
+    page.wait_for_timeout(700)
+    page.click("#snapshot")
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 1")
+    page.check("#autoSnapshots")
+    page.evaluate("window.testColor = '#00a000'")
+    expect(page.locator("#snapshotCount")).to_have_text("Snímky: 2", timeout=10000)
+    page.uncheck("#autoSnapshots")
+    target = folder / ("offline-audio-crop.webm" if offline else "audio-crop.webm")
+    download(page, "#stop", target)
+    check_media(target)  # Must be Opus only, with no VP8 video track.
+    pdf = target.with_suffix(".pdf")
+    download(page, "#snapshotPdf", pdf)
+    blue, green = check_pdf(pdf, 2, 100, 80)
+    assert blue[2] > 5 * blue[0], ("Manual screenshot escaped crop", blue)
+    assert green[1] > 4 * max(green[0], green[2]), ("Automatic screenshot not updated", green)
+    expect(page.locator(".crop-source, .snapshot-source")).to_have_count(0)
+    expect(page.locator("#snapshotCrop")).to_be_enabled()
+    page.uncheck("#snapshotCrop")
+    page.evaluate("window.testColor = null")
+    print("OK výběr oblasti pro ruční i automatické snímky při nahrávání samotného zvuku", flush=True)
+
+
 def crop_resize(page, folder):
     page.fill("#limit", "0")
     page.click("#start")
@@ -367,6 +424,7 @@ def run(browser, url, folder):
     crop_resize(page, folder)
     snapshot_record(page, folder)
     crop_snapshots(page, folder)
+    audio_crop_snapshots(page, folder)
     standalone = folder / "offline.html"
     download(page, "#offline", standalone)
 
@@ -409,6 +467,7 @@ def run(browser, url, folder):
     crop_record(page, folder, "offline-crop.webm")
     snapshot_record(page, folder, offline=True)
     crop_snapshots(page, folder, offline=True)
+    audio_crop_snapshots(page, folder, offline=True)
     assert not errors, errors
     for selector in ("#header-help", "#help"):
         expect(page.locator(selector)).to_have_attribute(

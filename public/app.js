@@ -55,6 +55,7 @@ function estimate() {
   const video = document.querySelector("input[name=mode]:checked").value === "video";
   $("compactChoice").hidden = video;
   $("cropChoice").hidden = !video;
+  $("snapshotCropChoice").hidden = video;
   const min = +$("limit").value || 60;
   const n = (audioRate(video) + (video ? 1800000 : 0)) * min * 60 / 8;
   const box = $("estimate");
@@ -220,16 +221,17 @@ window.onbeforeunload = (e) => {
 };
 function toggle(on) {
   busy = on;
-  $("options").disabled = $("start").disabled = on;
+  $("options").disabled = $("start").disabled = $("snapshotCrop").disabled = on;
   $("stop").hidden = !on;
   $("recovery").inert = on;
   $("result").inert = on;
 }
 // The source tab is never recorded directly when cropping is enabled.
-async function croppedStream(source, onProblem) {
+async function croppedStream(source, onProblem, recordVideo) {
   const [original] = source.getVideoTracks();
   const audio = source.getAudioTracks();
   const dialog = $("cropDialog"), stage = $("cropStage"), box = $("cropBox");
+  put("cropTitle", recordVideo ? "Vyberte oblast obrazu" : "Vyberte oblast pro snímky");
   const fields = ["cropX", "cropY", "cropW", "cropH"].map($);
   const input = document.createElement("video");
   input.muted = true;
@@ -366,7 +368,7 @@ async function croppedStream(source, onProblem) {
         showNotice("Rozlišení zdroje: " + w + " × " + h + " px. Výřez se přizpůsobil, před potvrzením jej zkontrolujte.");
         return false;
       }
-      function cancel() { done(new DOMException("Výběr oblasti byl zrušen.", "AbortError")); }
+      function cancel() { done(Error("Výběr oblasti byl zrušen.")); }
       dialog.oncancel = (e) => { e.preventDefault(); cancel(); };
       $("cropCancel").onclick = cancel;
       $("cropReset").onclick = () => setRect(0, 0, width, height);
@@ -430,7 +432,7 @@ async function croppedStream(source, onProblem) {
     canvas.width = rect.w;
     canvas.height = rect.h;
     const context = canvas.getContext("2d", { alpha: false });
-    if (!context || !canvas.captureStream) throw Error("Prohlížeč nepodporuje ořez.");
+    if (!context || (recordVideo && !canvas.captureStream)) throw Error("Prohlížeč nepodporuje ořez.");
     function draw() {
       if (disposed || fault) return;
       if (!sameSize()) {
@@ -449,10 +451,14 @@ async function croppedStream(source, onProblem) {
     }
     draw();
     if (fault) throw Error("Zdrojový obraz se změnil.");
-    const cropped = canvas.captureStream(30);
-    [canvasTrack] = cropped.getVideoTracks();
-    if (!canvasTrack) throw Error("Oříznutý obraz není dostupný.");
-    audio.forEach((track) => cropped.addTrack(track));
+    // Audio-only mode uses the canvas exclusively for screenshots, never video encoding.
+    let cropped;
+    if (recordVideo) {
+      cropped = canvas.captureStream(30);
+      [canvasTrack] = cropped.getVideoTracks();
+      if (!canvasTrack) throw Error("Oříznutý obraz není dostupný.");
+      audio.forEach((track) => cropped.addTrack(track));
+    }
     // Video frame callbacks follow the source; a timer also redraws static frames
     // and detects changes when rendering callbacks are delayed.
     function next() {
@@ -783,12 +789,12 @@ $("start").onclick = async () => {
       meter = ctx.createAnalyser(),
       buf = new Float32Array(2048);
     ctx.createMediaStreamSource(audio).connect(meter);
-    if (video && $("crop").checked) {
-      put("status", "Vyberte oblast obrazu");
+    if (video ? $("crop").checked : $("snapshotCrop").checked) {
+      put("status", video ? "Vyberte oblast obrazu" : "Vyberte oblast pro snímky");
       crop = await croppedStream(stream, (problem) => {
         cropProblem = problem;
         if (timer) stop(problem);
-      });
+      }, video);
     }
     if (cropProblem) throw Error(cropProblem);
     rec = new MediaRecorder(video ? (crop?.stream || stream) : audio, {
@@ -867,7 +873,7 @@ $("start").onclick = async () => {
         try { snapshots = snapshotSession(v, crop?.canvas, start); }
         catch { put("snapshotNotice", "Snímání není dostupné. Nahrávání pokračuje."); }
         $("status").classList.add("live");
-        put("status", "Nahrávám " + (crop ? "vybranou oblast a zvuk" : video ? "obraz a zvuk" : "zvuk"));
+        put("status", "Nahrávám " + (video ? (crop ? "vybranou oblast a zvuk" : "obraz a zvuk") : "zvuk"));
       }
       const dt = now - start,
         quiet = now - last;
@@ -902,7 +908,8 @@ $("start").onclick = async () => {
       e.name === "NotAllowedError"
         ? "Sdílení bylo zrušeno nebo zamítnuto."
         : e.name === "AbortError"
-          ? "Výběr oblasti byl zrušen."
+          ? stream ? "Příprava záznamu byla přerušena. Zkuste to znovu."
+            : "Sdílení karty se nepodařilo zahájit. Zkuste to znovu."
           : e.message,
     );
   }
