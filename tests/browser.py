@@ -74,10 +74,13 @@ def record(page, folder, mode):
     else:
         expect(page.locator("#compactChoice")).to_be_hidden()
         page.locator("#options details summary").first.click()
+    for control in ("limit", "silence", "auto", "mute", "awake", "disk"):
+        expect(page.locator(f"label:has(#{control}) svg")).to_be_visible()
     if mode == "video":
         expect(page.locator("#compactChoice")).to_be_hidden()
     else:
         expect(page.locator("#compactChoice")).to_be_visible()
+        expect(page.locator("#compactChoice svg")).to_be_visible()
         page.locator("#compact").set_checked(mode == "compact")
         expect(page.locator("#estimate")).to_contain_text(
             "14 MB" if mode == "compact" else "43 MB"

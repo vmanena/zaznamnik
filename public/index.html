@@ -228,20 +228,27 @@
         padding: 12px 0;
         border-top: 1px solid #deded9;
       }
-      #snapshotControls label {
+      .option-check {
         display: grid;
         grid-template-columns: 18px 19px minmax(0, 1fr);
         align-items: start;
         column-gap: 7px;
         padding-left: 4px;
       }
-      #snapshotControls label input[type="checkbox"] {
+      .option-check input[type="checkbox"] {
         margin: 3px 0 0;
       }
-      #snapshotControls label svg {
+      .option-check svg,
+      .option-heading svg {
         display: block;
+        flex: none;
         margin: 2.5px 0 0;
         color: #545659;
+      }
+      .option-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
       }
       #snapshotLive { margin-top: 8px; }
       #snapshot {
@@ -690,16 +697,30 @@
           <details>
             <summary>Časovač a pokročilé nastavení</summary>
             <div class="row">
-              <label
-                >Limit v minutách (0 = bez limitu)<input
+              <label>
+                <span class="option-heading">
+                  <svg aria-hidden="true" focusable="false" width="19" height="19"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6M12 2v3M18 5l2 2" />
+                  </svg>
+                  <span>Limit v minutách (0 = bez limitu)</span>
+                </span><input
                   type="number"
                   id="limit"
                   min="0"
                   step="any"
                   value="0"
               /></label>
-              <label
-                >Ukončit po tichu<select id="silence">
+              <label>
+                <span class="option-heading">
+                  <svg aria-hidden="true" focusable="false" width="19" height="19"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 3h12M6 21h12M7 3v3c0 3 2 4 5 6-3 2-5 3-5 6v3M17 3v3c0 3-2 4-5 6 3 2 5 3 5 6v3M9 18h6" />
+                  </svg>
+                  <span>Ukončit po tichu</span>
+                </span><select id="silence">
                   <option value="0">Vypnuto</option>
                   <option value="30">30 sekund</option>
                   <option value="60">1 minuta</option>
@@ -707,38 +728,63 @@
                 </select></label
               >
             </div>
-            <label
-              ><input type="checkbox" id="auto" /> Začít až při prvním
-              zvuku</label
-            >
+            <label class="option-check">
+              <input type="checkbox" id="auto" />
+              <svg aria-hidden="true" focusable="false" width="19" height="19"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10v4M7 7v10M11 3v18M15 8v8M19 6v12M23 10v4" />
+              </svg>
+              <span>Začít až při prvním zvuku</span>
+            </label>
             <small
               >Začátek může být o zlomek sekundy kratší. Delší pauza může záznam
               předčasně ukončit.</small
             >
-            <label
-              ><input type="checkbox" id="mute" aria-describedby="muteHelp" />
-              Ztlumit poslech během nahrávání</label
-            >
+            <label class="option-check">
+              <input type="checkbox" id="mute" aria-describedby="muteHelp" />
+              <svg aria-hidden="true" focusable="false" width="19" height="19"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6M21 9l-5 6" />
+              </svg>
+              <span>Ztlumit poslech během nahrávání</span>
+            </label>
             <small id="muteHelp">Zvuk z vybrané karty se bude dál nahrávat,
               ale v reproduktorech ani ve sluchátkách ho neuslyšíte.
               V přehrávači nechte zvuk zapnutý.</small>
-            <label id="compactChoice">
+            <label class="option-check" id="compactChoice">
               <input id="compact" type="checkbox" />
-              Úsporný zvuk pro řeč <small>· asi 14 MB za hodinu</small>
+              <svg aria-hidden="true" focusable="false" width="19" height="19"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3l7 7M10 4v6H4M21 21l-7-7M14 20v-6h6" />
+              </svg>
+              <span>Úsporný zvuk pro řeč <small>· asi 14 MB za hodinu</small></span>
             </label>
-            <label
-              ><input type="checkbox" id="awake" checked /> Zabránit
-              automatickému zhasnutí obrazovky</label
-            >
+            <label class="option-check">
+              <input type="checkbox" id="awake" checked />
+              <svg aria-hidden="true" focusable="false" width="19" height="19"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4M9 10l2 2 4-4" />
+              </svg>
+              <span>Zabránit automatickému zhasnutí obrazovky</span>
+            </label>
             <small
               >Funguje jen tehdy, když je Záznamník viditelný. Při delším
               nahrávání doporučuji dočasně vypnout automatické uspávání
               počítače.</small
             >
-            <label
-              ><input type="checkbox" id="disk" checked /> Průběžně ukládat
-              pracovní kopii v prohlížeči</label
-            >
+            <label class="option-check">
+              <input type="checkbox" id="disk" checked />
+              <svg aria-hidden="true" focusable="false" width="19" height="19"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 3h12l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7" />
+              </svg>
+              <span>Průběžně ukládat pracovní kopii v prohlížeči</span>
+            </label>
             <small
               >Bez kopie hrozí ztráta při pádu a nedostatku paměti. Při práci na
               pozadí mohou mít časovače zpoždění.</small
@@ -768,7 +814,7 @@
         ><button id="stop" hidden>Zastavit a uložit</button>
         <small id="cropReturnHint" role="status" hidden><b>Po potvrzení sdílení:</b> Pokud vás prohlížeč přepne na zdrojovou kartu, vraťte se do Záznamníku a vyberte oblast.</small>
         <div id="snapshotControls">
-          <label>
+          <label class="option-check">
             <input id="autoSnapshots" type="checkbox" />
             <svg aria-hidden="true" focusable="false" width="19" height="19"
               viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -780,7 +826,7 @@
             <span>Automaticky pořizovat snímky při změně obrazu</span>
           </label>
           <div id="cropChoice" hidden>
-            <label>
+            <label class="option-check">
               <input id="crop" type="checkbox" aria-describedby="cropHelp" />
               <svg aria-hidden="true" focusable="false" width="19" height="19"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -793,7 +839,7 @@
               Při ořezu nechte Záznamník viditelný a neměňte velikost ani rozložení sdílené karty.</small>
           </div>
           <div id="snapshotCropChoice">
-            <label>
+            <label class="option-check">
               <input id="snapshotCrop" type="checkbox" aria-describedby="snapshotCropHelp" />
               <svg aria-hidden="true" focusable="false" width="19" height="19"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
