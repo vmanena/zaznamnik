@@ -1,13 +1,13 @@
 # Propagace Záznamníku
 
-Samostatné propagační materiály pro [zaznamnik.manena.info](https://zaznamnik.manena.info/). Nejsou součástí webové aplikace ani jejího návodu v adresáři `public/`.
+Samostatné propagační materiály pro [zaznamnik.manena.info](https://zaznamnik.manena.info/). Obě videa jsou k přehrání a stažení na [zaznamnik.manena.info/propagace/](https://zaznamnik.manena.info/propagace/). Původní aplikace a návod zůstávají nezměněné.
 
 ## Hotová videa
 
 Obě verze mají 74 sekund, 30 fps, obraz H.264, stereo zvuk AAC a stejný hudební doprovod.
 
-- [Video na šířku – 1280 × 720 (16:9)](https://raw.githubusercontent.com/vmanena/zaznamnik/main/propagace/video/Zaznamnik-jak-nahrat-prednasku-s-hudbou.mp4)
-- [Video na výšku pro Shorts – 1080 × 1920 (9:16)](https://raw.githubusercontent.com/vmanena/zaznamnik/main/propagace/video/Zaznamnik-jak-nahrat-prednasku-Shorts-s-hudbou.mp4)
+- [Video na šířku – 1280 × 720 (16:9)](https://zaznamnik.manena.info/propagace/#video-sirka)
+- [Video na výšku pro Shorts – 1080 × 1920 (9:16)](https://zaznamnik.manena.info/propagace/#video-vyska)
 
 ## Zdrojové soubory
 
@@ -41,3 +41,13 @@ python zdroje/vertical.py preview
 ```
 
 Při změnách funkcí upravte text, časování a grafiku v příslušném skriptu. Při změně délky videa je potřeba odpovídajícím způsobem upravit i hudební stopu. Výstup se může binárně lišit v závislosti na verzi FFmpegu, Pillow a platformě.
+
+## Zveřejnění aktualizovaných videí
+
+Po schválení nových výstupů je zkopírujte do `video/` a spusťte z adresáře `propagace/`:
+
+```sh
+python zdroje/publish.py
+```
+
+Skript synchronizuje obě MP4 a jejich náhledy do `../public/propagace/`. Verze v `video/` a ve veřejné části musí být totožné; Git ukládá shodné soubory jako tentýž blob. Při změnách v `public/` zvyšte verzi cache v `public/sw.js` podle pravidel repozitáře.
