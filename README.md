@@ -8,6 +8,15 @@ Pro přednášky a školení můžete nahrávat jen zvuk a [pořizovat klíčov�
 
 Na stránce [Jak to funguje?](https://zaznamnik.manena.info/jak-to-funguje/#ukazka) najdete krátkou animovanou ukázku nahrávání přednášky se zvukovou detekcí a automatickými snímky.
 
+## Propagační videa
+
+Chcete Záznamník doporučit dalším lidem? Videa si můžete stáhnout a volně sdílet, například na sociálních sítích.
+
+- [Stáhnout video na šířku (16:9, MP4)](propagace/video/Zaznamnik-jak-nahrat-prednasku-s-hudbou.mp4?raw=true)
+- [Stáhnout video na výšku pro Shorts a Reels (9:16, MP4)](propagace/video/Zaznamnik-jak-nahrat-prednasku-Shorts-s-hudbou.mp4?raw=true)
+
+[Zdrojové soubory a postup generování videí](propagace/).
+
 ## První záznam
 
 1. V Chromu nebo Edge na počítači si v nové kartě nebo okně otevřete stránku, kterou chcete nahrávat. Přehrávání pozastavte.
