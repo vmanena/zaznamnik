@@ -219,7 +219,21 @@
         padding: 12px 0;
         border-top: 1px solid #deded9;
       }
-      #snapshotControls label { display: block; }
+      #snapshotControls label {
+        display: grid;
+        grid-template-columns: 18px 19px minmax(0, 1fr);
+        align-items: start;
+        column-gap: 7px;
+        padding-left: 4px;
+      }
+      #snapshotControls label input[type="checkbox"] {
+        margin: 3px 0 0;
+      }
+      #snapshotControls label svg {
+        display: block;
+        margin: 2.5px 0 0;
+        color: #545659;
+      }
       #snapshotLive { margin-top: 8px; }
       #snapshot {
         display: inline-flex;
@@ -715,11 +729,27 @@
         <button id="start">Vybrat kartu a nahrávat</button
         ><button id="stop" hidden>Zastavit a uložit</button>
         <div id="snapshotControls">
-          <label><input id="autoSnapshots" type="checkbox" />
-            Automaticky pořizovat snímky při změně obrazu</label>
+          <label>
+            <input id="autoSnapshots" type="checkbox" />
+            <svg aria-hidden="true" focusable="false" width="19" height="19"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="6" width="16" height="15" rx="2" />
+              <path d="M7 3h12a3 3 0 0 1 3 3v11M3 17l5-5 4 4 3-3 4 4" />
+              <circle cx="14" cy="10" r="1" />
+            </svg>
+            <span>Automaticky pořizovat snímky při změně obrazu</span>
+          </label>
           <div id="snapshotCropChoice">
-            <label><input id="snapshotCrop" type="checkbox" aria-describedby="snapshotCropHelp" />
-              Ukládat snímky pouze z vybrané oblasti</label>
+            <label>
+              <input id="snapshotCrop" type="checkbox" aria-describedby="snapshotCropHelp" />
+              <svg aria-hidden="true" focusable="false" width="19" height="19"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" />
+              </svg>
+              <span>Ukládat snímky pouze z vybrané oblasti</span>
+            </label>
             <small id="snapshotCropHelp">Po výběru karty označíte oblast pro ruční i automatické snímky. WebM bude obsahovat pouze zvuk.</small>
           </div>
           <div id="snapshotLive" hidden>
