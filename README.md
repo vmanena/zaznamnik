@@ -8,9 +8,11 @@ Pro přednášky a školení můžete nahrávat jen zvuk a [pořizovat klíčov�
 
 Na stránce [Jak to funguje?](https://zaznamnik.manena.info/jak-to-funguje/#ukazka) najdete krátkou animovanou ukázku nahrávání přednášky se zvukovou detekcí a automatickými snímky.
 
-## Propagační videa
+## Propagační materiály
 
-Chcete Záznamník doporučit dalším lidem? Videa si můžete stáhnout a volně sdílet, například na sociálních sítích.
+Chcete Záznamník doporučit dalším lidem? Na samostatné stránce [**Propagace Záznamníku**](https://zaznamnik.manena.info/propagace/) najdete propagační materiály, které můžete volně sdílet, například na sociálních sítích. Videa lze přehrát přímo na stránce nebo stáhnout jako MP4, a to i z mobilního zařízení.
+
+Stránka slouží jako samostatné místo pro současné i budoucí propagační materiály. Záměrně na ni nevede odkaz z hlavní stránky aplikace a nenahrazuje původní animovaný návod.
 
 - [Přehrát nebo stáhnout video na šířku (16:9, MP4)](https://zaznamnik.manena.info/propagace/#video-sirka)
 - [Přehrát nebo stáhnout video na výšku pro Shorts a Reels (9:16, MP4)](https://zaznamnik.manena.info/propagace/#video-vyska)
