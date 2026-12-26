@@ -246,15 +246,19 @@ def check_crop_handles(page):
 
 def crop_record(page, folder, filename="crop.webm"):
     page.locator("#formats label").nth(1).click()
-    if not page.locator("#limit").is_visible():
-        page.locator("summary").first.click()
+    if page.locator("#limit").is_visible():
+        page.locator("#options details summary").first.click()
+    expect(page.locator("#cropChoice")).to_be_visible()
+    expect(page.locator("#snapshotCropChoice")).to_be_hidden()
     page.check("#crop")
-    expect(page.locator("#cropHelp svg")).to_be_visible()
+    expect(page.locator("#cropChoice label svg")).to_be_visible()
     expect(page.locator("#cropReturnHint")).to_be_visible()
     original_title = page.title()
+    page.locator("#options details summary").first.click()
     page.fill("#limit", "0.03")
     page.click("#start")
     expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
+    expect(page.locator("#crop")).to_be_disabled()
     # Simulate the tab being backgrounded by the system picker.
     expect(page.locator("#cropReturnHint")).to_be_hidden()
     page.evaluate("""() => {
@@ -272,6 +276,7 @@ def crop_record(page, folder, filename="crop.webm"):
     page.click("#cropCancel")
     expect(page).to_have_title(original_title)
     expect(page.locator("#cropReturnHint")).to_be_visible()
+    expect(page.locator("#crop")).to_be_enabled()
     expect(page.locator("#status")).to_contain_text("zrušen")
     expect(page.locator("#start")).to_be_enabled()
     assert page.evaluate("testStream.getTracks().every(t => t.readyState === 'ended')")

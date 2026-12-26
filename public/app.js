@@ -84,7 +84,7 @@ function estimate() {
   }
 }
 $("options").oninput = estimate;
-$("snapshotCrop").oninput = updateCropReturnHint;
+$("crop").oninput = $("snapshotCrop").oninput = updateCropReturnHint;
 async function list() {
   if (!dir) return;
   const files = [];
@@ -229,7 +229,7 @@ window.onbeforeunload = (e) => {
 function toggle(on) {
   busy = on;
   updateCropReturnHint();
-  $("options").disabled = $("start").disabled = $("snapshotCrop").disabled = on;
+  $("options").disabled = $("start").disabled = $("crop").disabled = $("snapshotCrop").disabled = on;
   $("stop").hidden = !on;
   $("recovery").inert = on;
   $("result").inert = on;

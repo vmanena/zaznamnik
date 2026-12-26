@@ -41,7 +41,7 @@ Volbu **Úsporný zvuk pro řeč** najdete v části **Časovač a pokročilé n
 
 ## Ořez obrazu
 
-V režimu **Obraz a zvuk** otevřete **Časovač a pokročilé nastavení** a zaškrtněte **Nahrávat pouze vybranou oblast**. Vyberte zdrojovou kartu se zvukem, tažením v náhledu vyznačte obdélník. Osm žlutých úchytů slouží ke změně rozměrů, tažením uvnitř výřez posunete. Můžete také zadat souřadnice v pixelech. Výběr potvrďte. Nahrává se pouze vybraný obraz a celý zvuk sdílené karty, ve WebM. Ořez probíhá lokálně před zakódováním.
+V režimu **Obraz a zvuk** zaškrtněte pod nastavením automatických snímků volbu **Nahrávat pouze vybranou oblast**. Vyberte zdrojovou kartu se zvukem, tažením v náhledu vyznačte obdélník. Osm žlutých úchytů slouží ke změně rozměrů, tažením uvnitř výřez posunete. Můžete také zadat souřadnice v pixelech. Výběr potvrďte. Nahrává se pouze vybraný obraz a celý zvuk sdílené karty, ve WebM. Ruční i automatické snímky se pořizují ze stejného výřezu. Ořez probíhá lokálně před zakódováním.
 
 Při zapnutém ořezu se pod tlačítkem pro zahájení nahrávání zobrazí žluté upozornění. Pokud vás prohlížeč po potvrzení sdílení přepne na zdrojovou kartu, vraťte se do Záznamníku. Když je při čekání na výběr oblasti karta Záznamníku na pozadí, její název se dočasně změní na **Vraťte se do Záznamníku**. Pokud máte obě stránky ve viditelných samostatných oknech, oblast můžete vybrat přímo v okně Záznamníku.
 
