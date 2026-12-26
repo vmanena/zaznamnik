@@ -263,6 +263,57 @@
       }
       #snapshotCount { font-variant-numeric: tabular-nums; }
       #snapshotResult { margin-top: 12px; border-top: 1px solid #deded9; padding-top: 12px; }
+      #snapshotReview { margin-top: 12px; }
+      #snapshotGrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+        gap: 10px;
+      }
+      .snapshot-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #deded9;
+        border-radius: 11px;
+      }
+      .snapshot-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: contain;
+        background: #e9e9e7;
+      }
+      .snapshot-card-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 8px;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .snapshot-remove, #snapshotUndo, #snapshotPager button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        width: auto;
+        padding: 7px 9px;
+        margin: 0;
+        border-radius: 8px;
+      }
+      .snapshot-remove svg { flex: none; margin: 0; }
+      .snapshot-remove:not(:disabled):hover { background: #ffe0dc; }
+      #snapshotUndo { margin: 0 0 10px; font-size: 14px; }
+      #snapshotPager {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-top: 10px;
+        font-size: 14px;
+      }
       #snapshotNotice:not(:empty) { display: block; margin-top: 5px; }
       #title {
         overflow-wrap: anywhere;
@@ -848,7 +899,32 @@
         >
         <div id="snapshotResult" hidden>
           <button id="snapshotPdf" type="button">Stáhnout snímky jako PDF</button>
-          <small id="snapshotSummary"></small>
+          <small id="snapshotSummary" role="status"></small>
+          <details id="snapshotReview">
+            <summary>Prohlédnout a upravit snímky</summary>
+            <button id="snapshotUndo" type="button" hidden>Vrátit poslední smazaný snímek</button>
+            <div id="snapshotGrid"></div>
+            <div id="snapshotPager" hidden>
+              <button id="snapshotPrev" type="button">Předchozí</button>
+              <span id="snapshotPage" role="status"></span>
+              <button id="snapshotNext" type="button">Další</button>
+            </div>
+          </details>
+          <template id="snapshotCardTemplate">
+            <div class="snapshot-card">
+              <img alt="" loading="lazy" decoding="async" />
+              <div class="snapshot-card-footer">
+                <span class="snapshot-time"></span>
+                <button class="snapshot-remove" type="button">
+                  <svg aria-hidden="true" focusable="false" width="15" height="15"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18M8 6V3h8v3M5 6l1 14h12l1-14M10 10v6M14 10v6" />
+                  </svg>Smazat
+                </button>
+              </div>
+            </div>
+          </template>
         </div>
         <div id="msg" role="status" aria-live="polite"></div>
       </article>

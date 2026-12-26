@@ -126,6 +126,7 @@ async function list() {
           $("preview").pause();
           URL.revokeObjectURL(current.url);
           current = null;
+          resetSnapshotReview();
           $("result").hidden = true;
         }
         await list();
@@ -932,12 +933,99 @@ $("start").onclick = async () => {
     );
   }
 };
+// Only the current review page has image URLs. Never re-encode or change captures.
+const snapshotsPerPage = 12;
+let snapshotPage = 0, snapshotUrls = [], lastRemovedSnapshot = null;
+function clearSnapshotGrid() {
+  $("snapshotGrid").replaceChildren();
+  snapshotUrls.forEach((url) => URL.revokeObjectURL(url));
+  snapshotUrls = [];
+}
+function resetSnapshotReview() {
+  $("snapshotReview").open = false;
+  clearSnapshotGrid();
+  snapshotPage = 0;
+  lastRemovedSnapshot = null;
+}
+function updateSnapshotResult() {
+  const count = current?.snapshots.length || 0;
+  $("snapshotResult").hidden = !count && !lastRemovedSnapshot;
+  $("snapshotPdf").disabled = !count;
+  $("snapshotUndo").hidden = !lastRemovedSnapshot;
+  put("snapshotSummary", count
+    ? "Snímky: " + count + " · Jeden snímek na stránku s časem od začátku záznamu. Uložte PDF před zavřením karty."
+    : "Žádné snímky k exportu.");
+}
+function removeSnapshot(item, index) {
+  if (busy || working || current !== item || !item.snapshots[index]) return;
+  const [image] = item.snapshots.splice(index, 1);
+  lastRemovedSnapshot = { image, index };
+  item.pdfExported = false;
+  put("msg", "");
+  updateSnapshotResult();
+  renderSnapshotReview();
+  const buttons = $("snapshotGrid").querySelectorAll(".snapshot-remove");
+  (buttons[Math.min(index % snapshotsPerPage, buttons.length - 1)] || $("snapshotUndo")).focus();
+}
+function renderSnapshotReview() {
+  clearSnapshotGrid();
+  if (!$("snapshotReview").open || !current) return;
+  const item = current, images = item.snapshots, total = images.length;
+  snapshotPage = Math.max(0, Math.min(snapshotPage, Math.ceil(total / snapshotsPerPage) - 1));
+  const first = snapshotPage * snapshotsPerPage;
+  const last = Math.min(first + snapshotsPerPage, total);
+  $("snapshotPager").hidden = total <= snapshotsPerPage;
+  $("snapshotPrev").disabled = first === 0;
+  $("snapshotNext").disabled = last >= total;
+  put("snapshotPage", total ? (first + 1) + "–" + last + " z " + total : "");
+  const fragment = document.createDocumentFragment();
+  for (let index = first; index < last; index++) {
+    const image = images[index], stamp = time(image.at);
+    const card = $("snapshotCardTemplate").content.firstElementChild.cloneNode(true);
+    const thumb = card.querySelector("img"), button = card.querySelector(".snapshot-remove");
+    const url = URL.createObjectURL(image.blob);
+    snapshotUrls.push(url);
+    thumb.src = url;
+    thumb.alt = "Snímek v čase " + stamp;
+    card.querySelector(".snapshot-time").textContent = stamp;
+    button.setAttribute("aria-label", "Smazat snímek v čase " + stamp);
+    button.onclick = () => removeSnapshot(item, index);
+    fragment.append(card);
+  }
+  $("snapshotGrid").append(fragment);
+}
+$("snapshotReview").ontoggle = renderSnapshotReview;
+$("snapshotPrev").onclick = () => {
+  if (busy || working) return;
+  snapshotPage--;
+  renderSnapshotReview();
+};
+$("snapshotNext").onclick = () => {
+  if (busy || working) return;
+  snapshotPage++;
+  renderSnapshotReview();
+};
+$("snapshotUndo").onclick = () => {
+  if (busy || working || !current || !lastRemovedSnapshot) return;
+  const { image, index } = lastRemovedSnapshot;
+  current.snapshots.splice(index, 0, image);
+  current.pdfExported = false;
+  lastRemovedSnapshot = null;
+  snapshotPage = Math.floor(index / snapshotsPerPage);
+  put("msg", "");
+  updateSnapshotResult();
+  renderSnapshotReview();
+  $("snapshotGrid").querySelectorAll(".snapshot-remove")[index % snapshotsPerPage]?.focus();
+};
+
 function show(file, name, key, snapshots = [], pdfExported = false) {
+  const sameSnapshots = current?.snapshots === snapshots;
+  if (!sameSnapshots) resetSnapshotReview();
   if (current) URL.revokeObjectURL(current.url);
   const url = URL.createObjectURL(file);
   current = { file, name, key, url, snapshots, pdfExported };
-  $("snapshotResult").hidden = !snapshots.length;
-  put("snapshotSummary", "Snímky: " + snapshots.length + " · Jeden snímek na stránku s časem od začátku záznamu. Uložte PDF před zavřením karty.");
+  updateSnapshotResult();
+  if (sameSnapshots) renderSnapshotReview();
   $("download").href = $("preview").src = url;
   $("download").download = name;
   $("preview").style.height = name.endsWith("-video.webm") ? "auto" : "58px";
