@@ -6,8 +6,8 @@ Samostatné propagační materiály pro [zaznamnik.manena.info](https://zaznamni
 
 Obě verze mají 74 sekund, 30 fps, obraz H.264, stereo zvuk AAC a stejný hudební doprovod.
 
-- [Video na šířku – 1280 × 720 (16:9)](video/Zaznamnik-jak-nahrat-prednasku-s-hudbou.mp4)
-- [Video na výšku pro Shorts – 1080 × 1920 (9:16)](video/Zaznamnik-jak-nahrat-prednasku-Shorts-s-hudbou.mp4)
+- [Video na šířku – 1280 × 720 (16:9)](https://raw.githubusercontent.com/vmanena/zaznamnik/main/propagace/video/Zaznamnik-jak-nahrat-prednasku-s-hudbou.mp4)
+- [Video na výšku pro Shorts – 1080 × 1920 (9:16)](https://raw.githubusercontent.com/vmanena/zaznamnik/main/propagace/video/Zaznamnik-jak-nahrat-prednasku-Shorts-s-hudbou.mp4)
 
 ## Zdrojové soubory
 
