@@ -125,6 +125,8 @@ def snapshot_record(page, folder, offline=False):
     page.uncheck("#autoSnapshots")
     page.click("#start")
     expect(page.locator("#snapshot")).to_be_enabled(timeout=15000)
+    page.mouse.move(0, 0)
+    expect(page.locator("#snapshot")).to_have_css("background-color", "rgb(255, 229, 138)")
     page.click("#snapshot")
     expect(page.locator("#snapshotCount")).to_have_text("Snímky: 1")
     page.check("#autoSnapshots")
