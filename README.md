@@ -37,7 +37,7 @@ Aplikace nepoužívá mikrofon. Nahrávejte jen obsah, ke kterému máte oprávn
 | Hudba nebo hůře srozumitelná řeč | Pouze zvuk (96 kb/s) | 43 MB |
 | Video včetně zvuku | Obraz a zvuk (1,8 Mb/s pro obraz) | 853 MB |
 
-Skutečná velikost se může lišit. Pokud chcete nahrávat potichu, v podporovaném prohlížeči zapněte **Ztlumit poslech během nahrávání**. Zvuk v přehrávači nechte zapnutý a ověřte, že ukazatel v Záznamníku reaguje.
+Volbu **Úsporný zvuk pro řeč** najdete v části **Časovač a pokročilé nastavení**. Skutečná velikost se může lišit. Pokud chcete nahrávat potichu, v podporovaném prohlížeči zapněte **Ztlumit poslech během nahrávání**. Zvuk v přehrávači nechte zapnutý a ověřte, že ukazatel v Záznamníku reaguje.
 
 ## Ořez obrazu
 

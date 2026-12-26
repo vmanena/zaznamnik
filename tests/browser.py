@@ -71,15 +71,17 @@ def record(page, folder, mode):
     page.locator("#formats label").nth(int(mode == "video")).click()
     if page.locator("#limit").is_visible():
         page.fill("#limit", "0")
+    else:
+        expect(page.locator("#compactChoice")).to_be_hidden()
+        page.locator("#options details summary").first.click()
     if mode == "video":
         expect(page.locator("#compactChoice")).to_be_hidden()
     else:
+        expect(page.locator("#compactChoice")).to_be_visible()
         page.locator("#compact").set_checked(mode == "compact")
         expect(page.locator("#estimate")).to_contain_text(
             "14 MB" if mode == "compact" else "43 MB"
         )
-    if not page.locator("#limit").is_visible():
-        page.locator("summary").first.click()
     page.fill("#limit", "0.03")
     webm = folder / (mode + ".webm")
     download(page, "#start", webm)
