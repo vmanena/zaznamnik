@@ -17,13 +17,22 @@ SOURCE = """
 if (navigator.mediaDevices) navigator.mediaDevices.getDisplayMedia = async () => {
   const canvas = document.createElement('canvas');
   const paint = canvas.getContext('2d');
-  const timer = setInterval(() => {
+  function paintFrame() {
     paint.fillStyle = window.testColor || '#e00000';
     paint.fillRect(0, 0, canvas.width / 2, canvas.height);
     paint.fillStyle = window.testColor || '#0000e0';
     paint.fillRect(canvas.width / 2, 0, canvas.width / 2, canvas.height);
     if (window.testCursor) { paint.fillStyle = 'white'; paint.fillRect(10, 10, 4, 4); }
-  }, 50);
+  }
+  // Canvas resizing clears pixels. Repaint in the same task so the mock
+  // never intentionally emits an empty frame at a new resolution.
+  window.resizeTestSource = (width, height) => {
+    canvas.width = width;
+    canvas.height = height;
+    paintFrame();
+  };
+  paintFrame();
+  const timer = setInterval(paintFrame, 50);
   window.testSource = canvas;
   const stream = canvas.captureStream(10);
   const [video] = stream.getVideoTracks();
@@ -234,16 +243,29 @@ def crop_record(page, folder, filename="crop.webm"):
     page.locator("#cropH").press("Tab")
     # Chrome can renegotiate the captured tab's resolution while the dialog is open.
     # The dialog must remain open and preserve the relative crop, without starting.
-    page.evaluate("testSource.width = 600; testSource.height = 300")
+    page.evaluate("resizeTestSource(600, 300)")
     expect(page.locator("#cropNotice")).to_contain_text("600 × 300", timeout=10000)
     expect(page.locator("#cropDialog")).to_be_visible()
     expect(page.locator("#cropConfirm")).to_be_enabled()
     assert crop_rect(page) == [320, 40, 200, 160], crop_rect(page)
-    page.evaluate("testSource.width = 450; testSource.height = 225")
+    page.evaluate("resizeTestSource(450, 225)")
     expect(page.locator("#cropNotice")).to_contain_text("450 × 225", timeout=10000)
     expect(page.locator("#cropDialog")).to_be_visible()
     expect(page.locator("#status")).to_have_text("Vyberte oblast obrazu")
     assert crop_rect(page) == [240, 30, 150, 120], crop_rect(page)
+    # The resize notification can precede delivery of the repainted frame.
+    # Wait for the actual source preview, not just its dimensions, before
+    # confirming. Still verify the very first frame of the resulting crop.
+    page.wait_for_function("""() => {
+      const video = document.querySelector("#cropStage video");
+      if (!video || video.readyState < 2 || video.videoWidth !== 450 || video.videoHeight !== 225) return false;
+      const sample = document.createElement("canvas");
+      sample.width = 2; sample.height = 1;
+      const ctx = sample.getContext("2d");
+      ctx.drawImage(video, 0, 0, 2, 1);
+      const p = ctx.getImageData(0, 0, 2, 1).data;
+      return p[0] > 100 && p[0] > 5 * p[2] && p[6] > 100 && p[6] > 5 * p[4];
+    }""", timeout=10000)
     print("OK výběr zůstává otevřený při opakované změně rozlišení", flush=True)
     target = folder / filename
     download(page, "#cropConfirm", target)
@@ -259,7 +281,8 @@ def crop_record(page, folder, filename="crop.webm"):
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"
     ])
     assert len(pixels) == 150 * 120 * 3, len(pixels)
-    assert sum(pixels[2::3]) > 5 * sum(pixels[0::3]), "Incorrect source region"
+    rgb = tuple(sum(pixels[i::3]) for i in range(3))
+    assert rgb[2] > 5 * rgb[0], ("Incorrect source region", rgb)
     expect(page.locator("#crop-source, .crop-source")).to_have_count(0)
     assert page.evaluate("testStream.getTracks().every(t => t.readyState === 'ended')")
     print("OK ořez obrazu + zvuk, výběr myší, zrušení a správné pixely", flush=True)
@@ -306,7 +329,7 @@ def crop_resize(page, folder):
     expect(page.locator("#status")).to_contain_text("Nahrávám vybranou oblast")
     page.wait_for_timeout(1200)
     with page.expect_download(timeout=20000) as event:
-        page.evaluate("testSource.width += 20")
+        page.evaluate("resizeTestSource(testSource.width + 20, testSource.height)")
     target = folder / "crop-resized.webm"
     event.value.save_as(target)
     expect(page.locator("#status")).to_contain_text("Rozlišení zdroje se změnilo")
