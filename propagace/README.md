@@ -1,6 +1,8 @@
 # Propagace Záznamníku
 
-Samostatné propagační materiály pro [zaznamnik.manena.info](https://zaznamnik.manena.info/). Obě videa jsou k přehrání a stažení na [zaznamnik.manena.info/propagace/](https://zaznamnik.manena.info/propagace/). Původní aplikace a návod zůstávají nezměněné.
+Samostatné propagační materiály pro [zaznamnik.manena.info](https://zaznamnik.manena.info/). Veřejná stránka [zaznamnik.manena.info/propagace/](https://zaznamnik.manena.info/propagace/) je určena ke sdílení s lidmi, kteří chtějí Záznamník doporučit dál. Nabízí přehrávání i stažení obou videí a je přizpůsobena mobilním zařízením. Do budoucna sem lze přidávat další videa, bannery nebo propagační grafiku.
+
+Stránka je záměrně oddělena od aplikace: z její hlavní stránky na propagaci nevede odkaz. Původní animovaný návod a samotná aplikace zůstávají nezměněné. Odkazy pro veřejné sdílení mají směřovat na tuto stránku, nikoli přímo na GitHub či jeho raw soubory.
 
 ## Hotová videa
 
