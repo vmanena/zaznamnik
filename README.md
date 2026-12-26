@@ -117,7 +117,7 @@ Kontrola cache standardně porovnává pracovní strom s rodičem posledního co
 
 ## Licence
 
-[![Licence WTFPL](public/wtfpl-badge.svg)](https://wtfpl.cz/)
+[![Licence WTFPL](docs/wtfpl-badge.svg)](https://wtfpl.cz/)
 
 Záznamník je vydán pod licencí [WTFPL v2](LICENSE).
 
