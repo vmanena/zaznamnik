@@ -222,10 +222,18 @@
       #snapshotControls label { display: block; }
       #snapshotLive { margin-top: 8px; }
       #snapshot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
         flex: 0 1 auto;
         width: auto;
         background: #ffe58a;
         border-color: #d7b33b;
+      }
+      #snapshot svg {
+        flex: none;
+        margin-right: 0;
       }
       #snapshot:not(:disabled):hover {
         background: #ffda38;
