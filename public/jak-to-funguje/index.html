@@ -474,7 +474,7 @@
           { at:47, phase:"ai", title:"Od záznamu ke studijním podkladům", text:"Zvuk a PDF vložte do Gemini Notebooku nebo jiného nástroje AI, který je podporuje. Můžete získat shrnutí, otázky nebo poznámky." }
         ];
         const duration = 52;
-        let t = 0, running = false, last = 0, frame;
+        let t = 0, running = false, last = null, frame;
         const clock = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
         const set = (id, value) => {const e=get(id); if(e.textContent!==value)e.textContent=value;};
         const render = () => {
@@ -502,8 +502,23 @@
           get("next").disabled=index===scenes.length-1;
         };
         function pause(){running=false;cancelAnimationFrame(frame);render();}
-        function tick(now){if(!running)return; t=Math.min(duration,t+(now-last)/1000);last=now;if(t>=duration){pause();return;}render();frame=requestAnimationFrame(tick);}
-        function start(){if(t>=duration)t=0;running=true;last=performance.now();render();frame=requestAnimationFrame(tick);}
+        function tick(now) {
+          if (!running) return;
+          // The first animation-frame timestamp can predate the play click.
+          // Start from the first frame's clock instead of performance.now().
+          if (last !== null) t = Math.min(duration, t + Math.max(0, now - last) / 1000);
+          last = now;
+          if (t >= duration) { pause(); return; }
+          render();
+          frame = requestAnimationFrame(tick);
+        }
+        function start() {
+          if (t >= duration) t = 0;
+          running = true;
+          last = null;
+          render();
+          frame = requestAnimationFrame(tick);
+        }
         get("play").addEventListener("click",()=>running?pause():start());
         get("progress").addEventListener("input",e=>{t=Number(e.target.value);if(t>=duration)pause();else render();});
         get("prev").addEventListener("click",()=>{const i=scenes.findLastIndex(s=>s.at<=t);t=scenes[Math.max(0,i-1)].at;render();});

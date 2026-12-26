@@ -509,6 +509,38 @@ def run(browser, url, folder):
     page.locator("img.diagram").evaluate("(image) => image.decode()")
     page.locator("img.install-diagram").evaluate("(image) => image.decode()")
     page.locator("footer img").evaluate("(image) => image.decode()")
+    # rAF timestamps may be older than the play click, especially at start.
+    # Reproduce that ordering before checking uninterrupted playback.
+    page.evaluate("""() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      let first = true;
+      window.requestAnimationFrame = callback => raf(timestamp => {
+        if (first) { first = false; callback(performance.now() - 50); }
+        else callback(timestamp);
+      });
+    }""")
+    play = page.locator("#demo-play")
+    progress = page.locator("#demo-progress")
+    expect(play).to_have_text("▶ Přehrát")
+    play.click()
+    expect(play).to_have_text("Ⅱ Pozastavit")
+    page.wait_for_function("Number(document.querySelector('#demo-progress').value) >= 1", timeout=6000)
+    play.click()
+    expect(play).to_have_text("▶ Přehrát")
+    paused_at = progress.input_value()
+    page.wait_for_timeout(250)
+    assert progress.input_value() == paused_at
+    page.click("#demo-next")
+    expect(page.locator("#demo-title")).to_have_text("Nastavte Záznamník")
+    page.click("#demo-prev")
+    expect(page.locator("#demo-title")).to_have_text("Připravte si přednášku")
+    progress.evaluate("(el) => { el.value = el.max; el.dispatchEvent(new Event('input')); }")
+    expect(play).to_have_text("↻ Znovu")
+    play.click()
+    page.wait_for_function("Number(document.querySelector('#demo-progress').value) >= 0.3 && Number(document.querySelector('#demo-progress').value) < 3", timeout=6000)
+    play.click()
+    expect(play).to_have_text("▶ Přehrát")
+    print("OK animovaný návod: přehrávání, pauza, kroky a opakování", flush=True)
     page.goto(standalone.as_uri())
     badge = page.locator("footer img")
     assert badge.get_attribute("src").startswith("data:image/svg+xml,")
