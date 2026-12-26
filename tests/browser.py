@@ -398,6 +398,7 @@ def run(browser, url, folder):
     page.goto(url + "jak-to-funguje/")
     expect(page.locator("h1")).to_have_text("Jak to funguje?")
     page.locator("img.diagram").evaluate("(image) => image.decode()")
+    page.locator("img.install-diagram").evaluate("(image) => image.decode()")
     page.locator("footer img").evaluate("(image) => image.decode()")
     page.goto(standalone.as_uri())
     badge = page.locator("footer img")

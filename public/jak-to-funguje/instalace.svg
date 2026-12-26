@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-labelledby="title description">
+  <title id="title">Z prohlížeče do samostatné aplikace</title>
+  <desc id="description">V prohlížeči zvolíte instalaci Záznamníku. Spustí se v samostatném okně a jeho ikonu si můžete připnout.</desc>
+  <style>
+    text {font-family:Inter,Arial,sans-serif;fill:#18191c;font-size:13px;font-weight:700}
+    .mobile {display:none}
+    @media (max-width:540px){.wide{display:none}.mobile{display:block}}
+  </style>
+  <defs>
+    <g id="window">
+      <rect x="4" y="5" width="250" height="128" rx="12" fill="#18191c"/>
+      <rect width="250" height="128" rx="12" fill="white" stroke="#18191c" stroke-width="2.5"/>
+      <path d="M0 29H250" stroke="#18191c" stroke-width="2"/>
+      <g fill="#18191c"><circle cx="15" cy="15" r="3"/><circle cx="25" cy="15" r="3"/><circle cx="35" cy="15" r="3"/></g>
+    </g>
+    <g id="app-icon">
+      <rect width="34" height="34" rx="8" fill="#ffda38"/>
+      <circle cx="17" cy="17" r="8.5" fill="#151618"/>
+    </g>
+    <g id="browser">
+      <use href="#window"/>
+      <text x="125" y="20" text-anchor="middle">Prohlížeč</text>
+      <rect x="10" y="38" width="230" height="28" rx="7" fill="#f3f3ef" stroke="#c9cac5"/>
+      <text x="19" y="56" style="font-size:11px;font-weight:600">zaznamnik.manena.info</text>
+      <rect x="205" y="39" width="34" height="26" rx="6" fill="#ffda38"/>
+      <path d="M213 45h18v13h-18zm5 13v3h8v-3m-4-10v7m-3-3 3 3 3-3" fill="none" stroke="#18191c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M222 67v8" stroke="#18191c" stroke-width="2"/>
+      <rect x="114" y="76" width="126" height="39" rx="7" fill="#ffda38" stroke="#18191c" stroke-width="2"/>
+      <text x="177" y="100" text-anchor="middle">Nainstalovat</text>
+      <use href="#app-icon" transform="translate(22 80) scale(.8)"/>
+      <path d="M58 84h40m-40 9h30m-30 9h35" stroke="#c3c4bf" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="installed">
+      <use href="#window"/>
+      <use href="#app-icon" transform="translate(69 5) scale(.59)"/>
+      <text x="96" y="20">Záznamník</text>
+      <rect x="11" y="39" width="228" height="52" rx="7" fill="#18191c"/>
+      <text x="21" y="56" style="fill:#ffda38;font-size:11px">Připraveno</text>
+      <text x="21" y="79" style="fill:white;font-size:25px;letter-spacing:-.7px">00:00:00</text>
+      <path d="M144 76h84" stroke="#656667" stroke-width="5" stroke-linecap="round"/>
+      <rect x="11" y="98" width="228" height="21" rx="5" fill="#ffda38"/>
+      <text x="125" y="112" text-anchor="middle" style="font-size:10px">Vybrat kartu a nahrávat</text>
+      <rect x="53" y="139" width="148" height="31" rx="10" fill="#f3f3ef" stroke="#cdcec8"/>
+      <rect x="67" y="146" width="18" height="18" rx="4" fill="#c0c1bb"/>
+      <rect x="93" y="146" width="18" height="18" rx="4" fill="#c0c1bb"/>
+      <use href="#app-icon" transform="translate(119 135) scale(1.05)"/>
+      <rect x="163" y="146" width="18" height="18" rx="4" fill="#c0c1bb"/>
+      <circle cx="137" cy="176" r="2" fill="#18191c"/>
+    </g>
+    <path id="arrow" d="M0-6h29v-10L52 0 29 16V6H0z" fill="#ffda38" stroke="#18191c" stroke-width="2.5" stroke-linejoin="round"/>
+  </defs>
+  <svg class="wide" viewBox="0 0 620 190">
+    <use href="#browser" x="6" y="6"/>
+    <use href="#arrow" transform="translate(283 70)"/>
+    <use href="#installed" x="357" y="6"/>
+  </svg>
+  <svg class="mobile" viewBox="0 0 280 350">
+    <use href="#browser" x="13" y="5"/>
+    <use href="#arrow" transform="translate(140 145) rotate(90) scale(.54)"/>
+    <use href="#installed" x="13" y="170"/>
+  </svg>
+</svg>

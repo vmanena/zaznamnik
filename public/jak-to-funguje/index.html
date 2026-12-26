@@ -205,6 +205,10 @@
         margin: 0;
       }
     .diagram { display:block; width:100%; aspect-ratio:760/244; margin:12px auto 0; }
+      .install-diagram { display:block; width:100%; max-width:620px; aspect-ratio:620/190; margin:12px auto 0; }
+      @media(max-width:650px) {
+        .install-diagram { max-width:280px; aspect-ratio:280/350; }
+      }
       @media(max-width:587px) {
         .diagram { max-width:324px; aspect-ratio:324/504; }
       }
@@ -419,6 +423,7 @@
         <section>
           <h2>Jak mít Záznamník stále po ruce?</h2>
           <p>V Chromu nebo Edge na počítači si můžete Záznamník nainstalovat přímo z prohlížeče jako webovou aplikaci (PWA). Otevřete <a href="../">Záznamník</a> a v adresním řádku nebo nabídce prohlížeče vyberte možnost instalace aplikace. Poté ho můžete spouštět v samostatném okně a připnout si jeho ikonu na hlavní panel nebo do Docku.</p>
+          <img class="install-diagram" src="./instalace.svg" alt="V prohlížeči zvolíte Nainstalovat. Záznamník pak otevřete v samostatném okně pomocí jeho ikony." />
         </section>
         <section>
           <h2>Na co si dát pozor?</h2>
