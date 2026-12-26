@@ -217,11 +217,28 @@ def crop_record(page, folder, filename="crop.webm"):
         page.locator("summary").first.click()
     page.check("#crop")
     expect(page.locator("#cropHelp svg")).to_be_visible()
+    expect(page.locator("#cropReturnHint")).to_be_visible()
+    original_title = page.title()
     page.fill("#limit", "0.03")
     page.click("#start")
     expect(page.locator("#cropDialog")).to_be_visible(timeout=15000)
+    # Simulate the tab being backgrounded by the system picker.
+    expect(page.locator("#cropReturnHint")).to_be_hidden()
+    page.evaluate("""() => {
+      Object.defineProperty(document, 'hidden', {configurable: true, value: true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    expect(page).to_have_title("Vraťte se do Záznamníku")
+    page.evaluate("""() => {
+      Object.defineProperty(document, 'hidden', {configurable: true, value: false});
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    expect(page).to_have_title(original_title)
+    page.evaluate("delete document.hidden")
     # Cancel before creating any recorder or OPFS working copy.
     page.click("#cropCancel")
+    expect(page).to_have_title(original_title)
+    expect(page.locator("#cropReturnHint")).to_be_visible()
     expect(page.locator("#status")).to_contain_text("zrušen")
     expect(page.locator("#start")).to_be_enabled()
     assert page.evaluate("testStream.getTracks().every(t => t.readyState === 'ended')")
@@ -330,7 +347,9 @@ def audio_crop_snapshots(page, folder, offline=False):
     if not page.locator("#limit").is_visible():
         page.locator("summary").first.click()
     page.fill("#limit", "0")
+    expect(page.locator("#cropReturnHint")).to_be_hidden()
     page.check("#snapshotCrop")
+    expect(page.locator("#cropReturnHint")).to_be_visible()
     page.uncheck("#autoSnapshots")
     # Cancellation must only be reported when the region dialog was cancelled.
     page.evaluate("""() => {
@@ -376,6 +395,7 @@ def audio_crop_snapshots(page, folder, offline=False):
     expect(page.locator(".crop-source, .snapshot-source")).to_have_count(0)
     expect(page.locator("#snapshotCrop")).to_be_enabled()
     page.uncheck("#snapshotCrop")
+    expect(page.locator("#cropReturnHint")).to_be_hidden()
     page.evaluate("window.testColor = null")
     print("OK výběr oblasti pro ruční i automatické snímky při nahrávání samotného zvuku", flush=True)
 

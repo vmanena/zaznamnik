@@ -51,11 +51,16 @@ async function quota() {
 function audioRate(video) {
   return !video && $("compact").checked ? 32000 : 96000;
 }
+function updateCropReturnHint() {
+  const video = document.querySelector("input[name=mode]:checked").value === "video";
+  $("cropReturnHint").hidden = busy || !(video ? $("crop").checked : $("snapshotCrop").checked);
+}
 function estimate() {
   const video = document.querySelector("input[name=mode]:checked").value === "video";
   $("compactChoice").hidden = video;
   $("cropChoice").hidden = !video;
   $("snapshotCropChoice").hidden = video;
+  updateCropReturnHint();
   const min = +$("limit").value || 60;
   const n = (audioRate(video) + (video ? 1800000 : 0)) * min * 60 / 8;
   const box = $("estimate");
@@ -79,6 +84,7 @@ function estimate() {
   }
 }
 $("options").oninput = estimate;
+$("snapshotCrop").oninput = updateCropReturnHint;
 async function list() {
   if (!dir) return;
   const files = [];
@@ -221,6 +227,7 @@ window.onbeforeunload = (e) => {
 };
 function toggle(on) {
   busy = on;
+  updateCropReturnHint();
   $("options").disabled = $("start").disabled = $("snapshotCrop").disabled = on;
   $("stop").hidden = !on;
   $("recovery").inert = on;
@@ -791,10 +798,21 @@ $("start").onclick = async () => {
     ctx.createMediaStreamSource(audio).connect(meter);
     if (video ? $("crop").checked : $("snapshotCrop").checked) {
       put("status", video ? "Vyberte oblast obrazu" : "Vyberte oblast pro snímky");
-      crop = await croppedStream(stream, (problem) => {
-        cropProblem = problem;
-        if (timer) stop(problem);
-      }, video);
+      const originalTitle = document.title;
+      const remind = () => {
+        document.title = document.hidden ? "Vraťte se do Záznamníku" : originalTitle;
+      };
+      document.addEventListener("visibilitychange", remind);
+      remind();
+      try {
+        crop = await croppedStream(stream, (problem) => {
+          cropProblem = problem;
+          if (timer) stop(problem);
+        }, video);
+      } finally {
+        document.removeEventListener("visibilitychange", remind);
+        document.title = originalTitle;
+      }
     }
     if (cropProblem) throw Error(cropProblem);
     rec = new MediaRecorder(video ? (crop?.stream || stream) : audio, {

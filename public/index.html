@@ -214,6 +214,15 @@
         font-size: clamp(36px, 9vw, 66px);
         letter-spacing: -0.045em;
       }
+      #cropReturnHint {
+        display: block;
+        margin: 8px 0 0;
+        padding: 8px 10px;
+        border-left: 3px solid #d7b33b;
+        border-radius: 6px;
+        background: #fff5be;
+        color: #151618;
+      }
       #snapshotControls {
         margin: 12px 0 0;
         padding: 12px 0;
@@ -728,6 +737,7 @@
         </section>
         <button id="start">Vybrat kartu a nahrávat</button
         ><button id="stop" hidden>Zastavit a uložit</button>
+        <small id="cropReturnHint" role="status" hidden><b>Po potvrzení sdílení:</b> Pokud vás prohlížeč přepne na zdrojovou kartu, vraťte se do Záznamníku a vyberte oblast.</small>
         <div id="snapshotControls">
           <label>
             <input id="autoSnapshots" type="checkbox" />
