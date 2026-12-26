@@ -486,8 +486,6 @@ def run(browser, url, folder):
     snapshot_record(page, folder)
     crop_snapshots(page, folder)
     audio_crop_snapshots(page, folder)
-    standalone = folder / "offline.html"
-    download(page, "#offline", standalone)
 
     # Use an isolated origin store so an older recording cannot pass recovery.
     recovery = browser.new_context()
@@ -551,11 +549,8 @@ def run(browser, url, folder):
     play.click()
     expect(play).to_have_text("▶ Přehrát")
     print("OK animovaný návod: přehrávání, pauza, kroky a opakování", flush=True)
-    page.goto(standalone.as_uri())
-    badge = page.locator("footer img")
-    assert badge.get_attribute("src").startswith("data:image/svg+xml,")
-    badge.evaluate("(image) => image.decode()")
-    expect(page.locator("#offline")).to_be_hidden()
+    page.goto(url)
+    page.locator("footer img").evaluate("(image) => image.decode()")
     record(page, folder, "audio")
     crop_record(page, folder, "offline-crop.webm")
     snapshot_record(page, folder, offline=True)
@@ -564,9 +559,9 @@ def run(browser, url, folder):
     assert not errors, errors
     for selector in ("#header-help", "#help"):
         expect(page.locator(selector)).to_have_attribute(
-            "href", "https://zaznamnik.manena.info/jak-to-funguje/"
+            "href", "./jak-to-funguje/"
         )
-    print("OK PWA a samostatný soubor offline")
+    print("OK nahrávání v PWA bez připojení")
 
 
 if __name__ == "__main__":

@@ -19,7 +19,6 @@ let dir,
   free,
   lock,
   working = false;
-const offline = location.protocol === "file:";
 async function init() {
   try {
     dir = await (
@@ -1128,36 +1127,7 @@ task("wav", async ({ file }) => {
   dl(new Blob([b], { type: "audio/wav" }), "wav");
   put("msg", "WAV je připraven.");
 });
-if (!offline) {
-  navigator.serviceWorker?.register("./sw.js").catch(() => {});
-  Promise.all(
-    ["index.html", "app.js", "wtfpl-badge.svg"].map(async (path) => {
-      const response = await fetch(path);
-      if (!response.ok) throw Error(path);
-      return response.text();
-    }),
-  )
-    .then(([html, js, badge]) => {
-      const page = html
-        .replace('src="wtfpl-badge.svg"', () => 'src="data:image/svg+xml,' + encodeURIComponent(badge) + '"')
-        .replace(/<link[^>]+>/g, "")
-        .replace(/@font-face\s*\{[^}]*\}/g, "")
-        .replace(
-          '<script src="app.js"></script>',
-          () =>
-            "<script>" +
-            js.replaceAll("</script>", "<\\/script>") +
-            "</script>",
-        );
-      $("offline").href = URL.createObjectURL(
-        new Blob([page], { type: "text/html" }),
-      );
-    })
-    .catch(() => ($("offline").hidden = true));
-} else {
-  $("offline").hidden = true;
-  $("header-help").href = $("help").href = "https://zaznamnik.manena.info/jak-to-funguje/";
-}
+navigator.serviceWorker?.register("./sw.js").catch(() => {});
 init();
 
 // Keep the heading's original width while the letters change places.

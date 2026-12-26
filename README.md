@@ -82,7 +82,7 @@ Záznamník zpracovává nahrávky přímo v prohlížeči a nikam je neodesíl�
 
 ## Použití offline
 
-Web lze v podporovaných prohlížečích instalovat jako PWA. Odkaz **Offline verze** v zápatí vytvoří samostatné HTML se systémovým písmem bez nutnosti instalace. Úložiště místního souboru se může lišit od webu.
+Po prvním načtení a uložení do mezipaměti můžete Záznamník i nápovědu otevřít bez připojení ve stejném prohlížeči a profilu. V Chromu nebo Edge si můžete Záznamník také nainstalovat jako webovou aplikaci (PWA). Pro nahrávání bez internetu musí být dostupný i samotný zdroj zvuku nebo videa.
 
 ## Nasazení
 
@@ -100,7 +100,7 @@ Po úspěšném nasazení otevřete [produkční adresu Pages](https://zaznamnik
 
 [Kontroly Záznamníku](https://github.com/vmanena/zaznamnik/actions/workflows/kontroly.yml) se spouštějí při pushi, u pull requestů a ručně přes **Run workflow**. Běží nezávisle na Cloudflare Pages. Případná chyba sama nezastaví nasazení.
 
-Kontroluje se syntaxe JavaScriptu a zvýšení čísla cache v `public/sw.js` při změně souborů v `public/`. Test v Chromiu používá generovaný tón a obraz místo výběru skutečné karty. Ověří oba režimy WebM, ořez obrazu včetně rozměrů a barev, převod do WAV, ruční a automatické snímání a export PDF, obnovení pracovní kopie po zavření karty, dostupnost PWA bez připojení a nahrávání v offline HTML.
+Kontroluje se syntaxe JavaScriptu a zvýšení čísla cache v `public/sw.js` při změně souborů v `public/`. Test v Chromiu používá generovaný tón a obraz místo výběru skutečné karty. Ověří oba režimy WebM, ořez obrazu včetně rozměrů a barev, převod do WAV, ruční a automatické snímání a export PDF, obnovení pracovní kopie po zavření karty, dostupnost nápovědy a nahrávání v PWA bez připojení.
 
 Pro místní běh použijte Python 3.11 nebo novější, Node.js, Git a FFmpeg včetně ffprobe. V kořeni repozitáře s aktivním virtuálním prostředím spusťte:
 
