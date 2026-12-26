@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="86" height="22" viewBox="0 0 86 22">
   <title>WTFPL</title>
-  <rect width="86" height="22" fill="#ffda38"/>
-  <rect width="34" height="22" fill="#18191c"/>
+  <path fill="#ffda38" d="M33 0H75a11 11 0 0 1 0 22H33Z"/>
+  <path fill="#18191c" d="M34 0H11a11 11 0 0 0 0 22H34Z"/>
   <!-- Logo: https://www.wtfpl.cz/img/WTFPL_logo.svg -->
   <svg x="5" y="2" width="24" height="18" viewBox="0 0 297 215" fill="white">
 <path
@@ -39,5 +39,5 @@
        -10.24982,-4.48763   -9.79468,-28.13042    0.78918,-62.612197 z"
 />
   </svg>
-  <text x="60" y="15" font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle" textLength="38" lengthAdjust="spacingAndGlyphs" fill="#18191c">WTFPL</text>
+  <text x="59" y="15" font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle" textLength="38" lengthAdjust="spacingAndGlyphs" fill="#18191c">WTFPL</text>
 </svg>
