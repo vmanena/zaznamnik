@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="86" height="22" viewBox="0 0 86 22">
   <title>WTFPL</title>
-  <path fill="#fff5be" d="M33 0H75a11 11 0 0 1 0 22H33Z"/>
+  <path fill="#fff5be" stroke="#dec04a" stroke-width="1" d="M33 .5H75a10.5 10.5 0 0 1 0 21H33"/>
   <path fill="#18191c" d="M34 0H11a11 11 0 0 0 0 22H34Z"/>
   <!-- Logo: https://www.wtfpl.cz/img/WTFPL_logo.svg -->
   <svg x="5" y="2" width="24" height="18" viewBox="0 0 297 215" fill="white">
