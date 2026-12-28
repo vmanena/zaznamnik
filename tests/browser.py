@@ -531,10 +531,16 @@ def run(browser, url, folder):
     progress = page.locator("#demo-progress")
     expect(play).to_have_text("▶ Přehrát")
     play.click()
-    expect(play).to_have_text("Ⅱ Pozastavit")
+    expect(play).to_have_text("Pozastavit")
+    expect(play).to_have_class("demo-play demo-pause-icon")
+    assert play.evaluate("""el => {
+      const icon = getComputedStyle(el, "::before");
+      return icon.borderLeftWidth === "3px" && icon.borderRightWidth === "3px" && icon.borderTopWidth === "0px" && icon.borderBottomWidth === "0px";
+    }""")
     page.wait_for_function("Number(document.querySelector('#demo-progress').value) >= 1", timeout=6000)
     play.click()
     expect(play).to_have_text("▶ Přehrát")
+    expect(play).to_have_class("demo-play")
     paused_at = progress.input_value()
     page.wait_for_timeout(250)
     assert progress.input_value() == paused_at
@@ -542,6 +548,9 @@ def run(browser, url, folder):
     expect(page.locator("#demo-title")).to_have_text("Nastavte Záznamník")
     page.click("#demo-prev")
     expect(page.locator("#demo-title")).to_have_text("Připravte si přednášku")
+    progress.evaluate("(el) => { el.value = 25; el.dispatchEvent(new Event('input')); }")
+    expect(page.locator("#demo-player")).to_have_class("demo-pause-icon")
+    expect(page.locator("#demo-player")).to_have_text("")
     progress.evaluate("(el) => { el.value = el.max; el.dispatchEvent(new Event('input')); }")
     expect(play).to_have_text("↻ Znovu")
     play.click()

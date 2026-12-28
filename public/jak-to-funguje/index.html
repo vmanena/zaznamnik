@@ -263,7 +263,9 @@
       .demo-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; }
       .demo-controls button { border:1px solid #dddeda; border-radius:8px; background:#f6f6f2; font:inherit; font-weight:650; font-size:13px; padding:8px 12px; color:#18191c; cursor:pointer; }
       .demo-controls button:disabled {opacity:.4; cursor:default}
-      .demo-controls .demo-play { background:#ffda38; border-color:#ffda38; min-width:110px; }
+      .demo-controls .demo-play { background:#ffda38; border-color:#ffda38; min-width:110px; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+      .demo-pause-icon::before { content:""; display:inline-block; box-sizing:border-box; width:10px; height:12px; flex:none; border-left:3px solid currentColor; border-right:3px solid currentColor; }
+      #demo-player { display:inline-flex; align-items:center; justify-content:center; width:12px; flex:none; }
       .demo-controls button:focus-visible {outline:3px solid #18191c; outline-offset:2px}
       .demo-progress {flex:1; min-width:70px; accent-color:#b28700; cursor:pointer}
       .demo-clock {font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -486,7 +488,8 @@
           demo.dataset.phase=phase; demo.dataset.slide=slide;
           set("title",scene.title); set("text",scene.text);
           set("slide",["Jak funguje počítač","Procesor a paměť","Ukládání dat"][slide-1]);
-          set("player",playing?"Ⅱ":"▶");
+          get("player").classList.toggle("demo-pause-icon",playing);
+          set("player",playing?"":"▶");
           set("video-label",playing?"Přehrává se":silence?"Konec":"Pozastaveno");
           get("video-progress").style.width=Math.min(100,Math.max(0,(t-19)/15*100))+"%";
           set("status",phase==="intro"?"Připraveno":phase==="setup"?"Sdílet zvuk karty":phase==="wait"?"Čekám na zvuk":recording?"● Nahrávám zvuk":"● Ticho – čekám");
@@ -497,7 +500,8 @@
           demo.querySelectorAll(".demo-photos span").forEach((el,i)=>el.classList.toggle("on",i<snap));
           set("action",phase==="intro"||phase==="setup"?"Vybrat kartu a nahrávat":"Zastavit a uložit");
           get("progress").value=t; get("clock").textContent=clock(t)+" / "+clock(duration);
-          set("play",running?"Ⅱ Pozastavit":t>=duration?"↻ Znovu":"▶ Přehrát");
+          get("play").classList.toggle("demo-pause-icon",running);
+          set("play",running?"Pozastavit":t>=duration?"↻ Znovu":"▶ Přehrát");
           get("prev").disabled=index===0 && t===0;
           get("next").disabled=index===scenes.length-1;
         };
